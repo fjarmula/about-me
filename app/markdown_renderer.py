@@ -4,4 +4,4 @@ _markdown = MarkdownIt("commonmark", {"html": False, "breaks": True})
 
 
 def render_markdown(text: str) -> str:
-    return _markdown.render(text)
+    return _markdown.render(normalize_markdown(text))

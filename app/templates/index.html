@@ -6,7 +6,7 @@
   <meta name="description" content="Ask Filip Jarmula's AI assistant about his experience, skills, and projects.">
   <title>Filip Jarmula's AI Assistant</title>
   <link rel="icon" href="{{ url_for('static', path='favicon.ico') }}">
-  <link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}?v={{ app_version }}">
 </head>
 <body>
   <main class="shell">
@@ -46,6 +46,6 @@
       </div>
     </section>
   </main>
-  <script src="{{ url_for('static', path='chat.js') }}" defer></script>
+  <script src="{{ url_for('static', path='chat.js') }}?v={{ app_version }}" defer></script>
 </body>
 </html>

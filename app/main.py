@@ -33,6 +33,7 @@ def read_root(request: Request):
         {
             "chat_enabled": bool(settings.GEMINI_API_KEY),
             "github_enabled": is_github_configured(),
+            "app_version": settings.VERSION,
         },
     )
 

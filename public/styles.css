@@ -180,6 +180,7 @@ body {
   color: #343746;
   background: var(--surface-soft);
   line-height: 1.62;
+  font-size: 14px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
