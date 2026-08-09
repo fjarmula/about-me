@@ -1,18 +1,12 @@
 from functools import lru_cache
+from pathlib import Path
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from dotenv import load_dotenv
 
+from app.custom_types import Settings
 
-class Settings(BaseSettings):
-    PROJECT_NAME: str = "FastAPI Starter"
-    VERSION: str = "0.1.0"
-    API_V1_STR: str = "/api/v1"
-
-    model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8",
-        extra="ignore",
-    )
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+load_dotenv(PROJECT_ROOT / ".env")
 
 
 @lru_cache
