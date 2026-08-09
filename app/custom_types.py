@@ -41,6 +41,7 @@ class ChatRequest(BaseModel):
 
 class ChatResponse(BaseModel):
     reply: str
+    reply_html: str
 
 
 class IngestionResult(BaseModel):

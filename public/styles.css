@@ -191,6 +191,41 @@ body {
   background: var(--accent);
 }
 
+.assistant .bubble { white-space: normal; }
+.assistant .bubble > :first-child { margin-top: 0; }
+.assistant .bubble > :last-child { margin-bottom: 0; }
+.assistant .bubble p { margin: 0 0 12px; }
+.assistant .bubble h1,
+.assistant .bubble h2,
+.assistant .bubble h3 {
+  margin: 19px 0 9px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+.assistant .bubble ul,
+.assistant .bubble ol { margin: 8px 0 14px; padding-left: 21px; }
+.assistant .bubble li { margin: 7px 0; padding-left: 2px; }
+.assistant .bubble li::marker { color: var(--accent); }
+.assistant .bubble strong { color: #222532; font-weight: 680; }
+.assistant .bubble code {
+  padding: 2px 5px;
+  border: 1px solid #e5e3f1;
+  border-radius: 5px;
+  color: #4f46b8;
+  background: #f3f1ff;
+  font-size: 0.88em;
+}
+.assistant .bubble a {
+  color: #5147cd;
+  font-weight: 580;
+  text-decoration-color: rgba(81, 71, 205, 0.35);
+  text-underline-offset: 2px;
+}
+.assistant .bubble a:hover { text-decoration-color: currentColor; }
+.assistant .bubble hr { margin: 18px 0; border: 0; border-top: 1px solid var(--border); }
+
 .message.error .bubble { color: var(--danger); border-color: #f3cbd0; background: #fff8f9; }
 .typing { display: flex; gap: 5px; padding: 8px 2px; }
 .typing span { width: 5px; height: 5px; border-radius: 50%; background: #9ca3af; animation: pulse 1s infinite; }

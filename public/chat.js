@@ -4,7 +4,7 @@ const sendButton = document.querySelector("#send");
 const messages = document.querySelector("#messages");
 const history = [];
 
-function addMessage(role, content, isError = false) {
+function addMessage(role, content, isError = false, isHtml = false) {
   document.querySelector("#welcome")?.remove();
 
   const row = document.createElement("div");
@@ -19,7 +19,15 @@ function addMessage(role, content, isError = false) {
 
   const bubble = document.createElement("div");
   bubble.className = "bubble";
-  bubble.textContent = content;
+  if (isHtml) {
+    bubble.innerHTML = content;
+    bubble.querySelectorAll("a").forEach((link) => {
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    });
+  } else {
+    bubble.textContent = content;
+  }
   row.append(bubble);
   messages.append(row);
   messages.scrollTop = messages.scrollHeight;
@@ -83,7 +91,7 @@ form.addEventListener("submit", async (event) => {
     const data = await response.json();
     if (!response.ok) throw new Error(data.detail || "Something went wrong.");
 
-    addMessage("assistant", data.reply);
+    addMessage("assistant", data.reply_html, false, true);
     history.push({ role: "assistant", content: data.reply });
   } catch (error) {
     addMessage("assistant", error.message || "Unable to reach the assistant.", true);

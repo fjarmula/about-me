@@ -13,6 +13,7 @@ app/
 ├── github_mcp.py        # Read-only GitHub MCP client
 ├── ingest.py            # PDF/TXT ingestion command
 ├── main.py              # FastAPI application entry point
+├── markdown_renderer.py # Safe assistant-response formatting
 ├── vector_db.py         # Persistent Chroma retrieval
 ├── templates/
 │   └── index.html       # Chat page markup

@@ -10,6 +10,7 @@ from app.agent import AgentConfigurationError, run_agent
 from app.core.config import settings
 from app.custom_types import ChatRequest, ChatResponse
 from app.github_mcp import is_github_configured
+from app.markdown_renderer import render_markdown
 
 logger = logging.getLogger(__name__)
 
@@ -49,4 +50,4 @@ async def chat(payload: ChatRequest) -> ChatResponse:
             detail="The assistant is temporarily unavailable. Please try again.",
         ) from exc
 
-    return ChatResponse(reply=reply)
+    return ChatResponse(reply=reply, reply_html=render_markdown(reply))
