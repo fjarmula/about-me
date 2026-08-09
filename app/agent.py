@@ -1,13 +1,15 @@
 import asyncio
+import re
 from functools import lru_cache
 
 from langchain.agents import create_agent
 from langchain_core.documents import Document
 from langchain_core.messages import SystemMessage
+from langchain_core.tools import BaseTool
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from app.core.config import settings
-from app.custom_types import AgentResult, ChatMessage, GroundedAnswer, SourceInfo
+from app.custom_types import AssistantAnswer, ChatMessage, GroundedAnswer, SourceInfo
 from app.github_mcp import get_github_tools
 from app.vector_db import retrieve_context
 
@@ -30,15 +32,17 @@ _GITHUB_TERMS = (
     "repositories",
     "repo",
     "project",
+    "projects",
     "stack",
     "source code",
     "codebase",
     "commit",
+    "commits",
 )
 
 
 class AgentConfigurationError(RuntimeError):
-    pass
+    """Raised when the language model is not configured."""
 
 
 @lru_cache
@@ -52,58 +56,92 @@ def get_model() -> ChatGoogleGenerativeAI:
     )
 
 
-def needs_github(message: str) -> bool:
+def is_github_question(message: str) -> bool:
     query = message.lower()
-    return any(term in query for term in _GITHUB_TERMS)
+    return any(re.search(rf"\b{re.escape(term)}\b", query) for term in _GITHUB_TERMS)
 
 
 def format_context(documents: list[Document]) -> str:
-    parts = []
-    for document in documents:
+    def format_document(document: Document) -> str:
         page = document.metadata.get("page")
         label = "Document context" + (f", page {page}" if page else "")
-        parts.append(f"[{label}]\n{document.page_content}")
-    return "\n\n".join(parts)
+        return f"[{label}]\n{document.page_content}"
+
+    return "\n\n".join(map(format_document, documents))
 
 
-async def run_agent(message: str, history: list[ChatMessage] | None = None) -> AgentResult:
-    model = get_model()
-    tools = await get_github_tools() if needs_github(message) else []
-    documents = [] if tools else await asyncio.to_thread(retrieve_context, message)
+def build_messages(
+    question: str,
+    history: list[ChatMessage],
+    documents: list[Document],
+) -> list[dict[str, str]]:
     context = format_context(documents)
-    prompt = f"Document context:\n{context}\n\nQuestion:\n{message}" if context else message
-    messages = [
-        *(item.model_dump() for item in (history or [])),
-        {"role": "user", "content": prompt},
+    content = (
+        f"Document context:\n{context}\n\nQuestion:\n{question}"
+        if context
+        else question
+    )
+    return [
+        *(message.model_dump() for message in history),
+        {"role": "user", "content": content},
     ]
-    system_prompt = SYSTEM_PROMPT.format(
-        github_username=settings.GITHUB_USERNAME or "Filip's GitHub account"
+
+
+def get_system_prompt() -> str:
+    username = settings.GITHUB_USERNAME or "Filip's GitHub account"
+    return SYSTEM_PROMPT.format(github_username=username)
+
+
+async def answer_from_github(
+    model: ChatGoogleGenerativeAI,
+    messages: list[dict[str, str]],
+    tools: list[BaseTool],
+) -> tuple[GroundedAnswer, bool]:
+    result = await create_agent(
+        model,
+        tools,
+        system_prompt=get_system_prompt(),
+        response_format=GroundedAnswer,
+    ).ainvoke({"messages": messages})
+    tool_was_called = any(
+        getattr(message, "type", None) == "tool" for message in result["messages"]
+    )
+    return result["structured_response"], tool_was_called
+
+
+async def answer_without_github(
+    model: ChatGoogleGenerativeAI,
+    messages: list[dict[str, str]],
+) -> GroundedAnswer:
+    structured_model = model.with_structured_output(GroundedAnswer)
+    return await structured_model.ainvoke(
+        [SystemMessage(get_system_prompt()), *messages]
     )
 
+
+async def run_agent(
+    message: str,
+    history: list[ChatMessage] | None = None,
+) -> AssistantAnswer:
+    model = get_model()
+    tools = await get_github_tools() if is_github_question(message) else []
+    documents = [] if tools else await asyncio.to_thread(retrieve_context, message)
+    messages = build_messages(message, history or [], documents)
+
     if tools:
-        result = await create_agent(
-            model,
-            tools,
-            system_prompt=system_prompt,
-            response_format=GroundedAnswer,
-        ).ainvoke({"messages": messages})
-        answer = result["structured_response"]
-        source_used = answer.source_used and any(
-            getattr(item, "type", None) == "tool" for item in result["messages"]
-        )
+        answer, tool_was_called = await answer_from_github(model, messages, tools)
+        source = SourceInfo(kind="github", label="GitHub search")
+        source_was_used = answer.source_used and tool_was_called
     else:
-        answer = await model.with_structured_output(GroundedAnswer).ainvoke(
-            [SystemMessage(system_prompt), *messages]
-        )
-        source_used = answer.source_used and bool(documents)
+        answer = await answer_without_github(model, messages)
+        source = SourceInfo(kind="documents", label="Vector DB")
+        source_was_used = answer.source_used and bool(documents)
 
     reply = answer.reply.strip()
     if not reply:
         raise RuntimeError("The model returned an empty response.")
 
-    sources = []
-    if source_used and documents:
-        sources.append(SourceInfo(kind="documents", label="Vector DB"))
-    if source_used and tools:
-        sources.append(SourceInfo(kind="github", label="GitHub search"))
-    return AgentResult(reply=reply, sources=sources)
+    return AssistantAnswer(
+        reply=reply,
+        sources=[source] if source_was_used else [],
+    )

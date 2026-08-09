@@ -40,6 +40,20 @@ def load_text(path: Path, source_root: Path) -> list[Document]:
     ]
 
 
+def load_document(path: Path, source_root: Path) -> list[Document]:
+    if path.suffix.lower() == ".pdf":
+        return load_pdf(path, source_root)
+    return load_text(path, source_root)
+
+
+def find_documents(source_root: Path) -> list[Path]:
+    return sorted(
+        path
+        for path in source_root.rglob("*")
+        if path.is_file() and path.suffix.lower() in SUPPORTED_SUFFIXES
+    )
+
+
 def document_id(document: Document) -> str:
     identity = "|".join(
         (
@@ -55,11 +69,7 @@ def document_id(document: Document) -> str:
 def ingest_documents(source_dir: Path | None = None) -> IngestionResult:
     source_root = (source_dir or project_path(settings.KNOWLEDGE_DIR)).resolve()
     source_root.mkdir(parents=True, exist_ok=True)
-    paths = sorted(
-        path
-        for path in source_root.rglob("*")
-        if path.is_file() and path.suffix.lower() in SUPPORTED_SUFFIXES
-    )
+    paths = find_documents(source_root)
     if not paths:
         raise FileNotFoundError(
             f"No PDF or TXT files found in {source_root}. Add documents and try again."
@@ -67,8 +77,7 @@ def ingest_documents(source_dir: Path | None = None) -> IngestionResult:
 
     documents = []
     for path in paths:
-        loader = load_pdf if path.suffix.lower() == ".pdf" else load_text
-        documents.extend(loader(path, source_root))
+        documents.extend(load_document(path, source_root))
 
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=1_000,

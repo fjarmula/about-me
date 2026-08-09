@@ -8,7 +8,7 @@ GitHub repositories as grounded knowledge sources.
 ```
 app/
 ├── __init__.py
-├── agent.py             # Gemini agent configuration
+├── agent.py             # Source routing and Gemini orchestration
 ├── custom_types.py      # Shared Pydantic models
 ├── github_mcp.py        # Read-only GitHub MCP client
 ├── ingest.py            # PDF/TXT ingestion command

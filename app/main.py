@@ -20,8 +20,9 @@ app = FastAPI(
     version=settings.VERSION,
 )
 
-PUBLIC_DIR = Path(__file__).parent.parent / "public"
-templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
+APP_DIR = Path(__file__).parent
+PUBLIC_DIR = APP_DIR.parent / "public"
+templates = Jinja2Templates(directory=APP_DIR / "templates")
 app.mount("/static", StaticFiles(directory=PUBLIC_DIR), name="static")
 
 
