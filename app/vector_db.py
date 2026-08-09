@@ -7,6 +7,13 @@ from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
 from app.core.config import PROJECT_ROOT, settings
 
+_META_QUESTIONS = {
+    "who are you",
+    "what are you",
+    "what is your name",
+    "introduce yourself",
+}
+
 
 def project_path(path: str) -> Path:
     candidate = Path(path)
@@ -30,6 +37,9 @@ def get_vector_store() -> Chroma:
 
 
 def retrieve_context(query: str) -> list[Document]:
+    if query.strip().lower().rstrip("?.!") in _META_QUESTIONS:
+        return []
+
     vector_store = get_vector_store()
     if not vector_store.get(limit=1, include=[])["ids"]:
         return []

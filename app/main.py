@@ -41,7 +41,7 @@ def read_root(request: Request):
 @app.post("/chat", response_model=ChatResponse)
 async def chat(payload: ChatRequest) -> ChatResponse:
     try:
-        reply = await run_agent(payload.message, payload.history)
+        result = await run_agent(payload.message, payload.history)
     except AgentConfigurationError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
@@ -51,4 +51,8 @@ async def chat(payload: ChatRequest) -> ChatResponse:
             detail="The assistant is temporarily unavailable. Please try again.",
         ) from exc
 
-    return ChatResponse(reply=reply, reply_html=render_markdown(reply))
+    return ChatResponse(
+        reply=result.reply,
+        reply_html=render_markdown(result.reply),
+        sources=result.sources,
+    )

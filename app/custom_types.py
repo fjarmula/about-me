@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "Filip Jarmula's AI Assistant"
-    VERSION: str = "0.2.0"
+    VERSION: str = "0.4.0"
     GEMINI_API_KEY: str | None = None
     GEMINI_MODEL: str = "gemini-2.5-flash"
     GEMINI_EMBEDDING_MODEL: str = "models/gemini-embedding-001"
@@ -39,9 +39,31 @@ class ChatRequest(BaseModel):
         return message
 
 
+class SourceInfo(BaseModel):
+    kind: Literal["documents", "github"]
+    label: str
+
+
 class ChatResponse(BaseModel):
     reply: str
     reply_html: str
+    sources: list[SourceInfo]
+
+
+class AgentResult(BaseModel):
+    reply: str
+    sources: list[SourceInfo] = Field(default_factory=list)
+
+
+class GroundedAnswer(BaseModel):
+    reply: str = Field(description="The Markdown answer shown to the user.")
+    source_used: bool = Field(
+        description=(
+            "True only when the answer contains a fact learned from the supplied "
+            "document context or GitHub results; false when the source was merely "
+            "searched, had no answer, or the response uses general knowledge."
+        )
+    )
 
 
 class IngestionResult(BaseModel):

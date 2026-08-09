@@ -1,8 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Ask Filip Jarmula's AI assistant about his experience, skills, and projects.">
   <title>Filip Jarmula's AI Assistant</title>
   <link rel="icon" href="{{ url_for('static', path='favicon.ico') }}">
@@ -10,39 +9,33 @@
 </head>
 <body>
   <main class="shell">
-    <header class="topbar">
-      <div class="brand">
-        <div class="mark" aria-hidden="true">FJ</div>
-        <div><h1>Filip Jarmula's Assistant</h1><p>AI guide to Filip's work and experience</p></div>
+    <aside class="identity-rail">
+      <a class="brand" href="/"><span class="mark">FJ</span><span><b>Filip's AI</b><small>Portfolio intelligence</small></span></a>
+      <div class="rail-intro"><span class="eyebrow">DIGITAL REPRESENTATIVE</span><h1>Ask better questions.<br><em>Meet Filip.</em></h1><p>Explore his experience, craft, and projects through verified knowledge sources.</p></div>
+      <div class="knowledge-panel">
+        <p>KNOWLEDGE LAYERS</p>
+        <div class="knowledge-card active"><span class="source-icon">D</span><span><b>Career knowledge</b><small>Experience · skills · education</small></span><i>LIVE</i></div>
+        <div class="knowledge-card {{ 'active' if github_enabled else '' }}"><span class="source-icon">G</span><span><b>GitHub intelligence</b><small>Repositories · code · activity</small></span><i>{{ 'LIVE' if github_enabled else 'OFF' }}</i></div>
       </div>
-      <div class="status {{ 'ready' if chat_enabled else 'setup' }}">
-        <span class="status-dot"></span>{{ 'Online' if chat_enabled else 'Setup required' }}
-      </div>
-    </header>
+      <div class="rail-footer"><span class="online-dot"></span><span><b>{{ 'Assistant online' if chat_enabled else 'Setup required' }}</b><small>Grounded in Filip's data</small></span></div>
+    </aside>
 
-    <section class="chat" aria-label="Chat with the AI assistant">
+    <section class="chat" aria-label="Chat with Filip's AI assistant">
+      <header class="chat-header"><div><span>CONVERSATION</span><h2>Ask Filip's assistant</h2></div><div class="privacy-note">✦ Grounded answers</div></header>
       <div class="messages" id="messages" aria-live="polite">
         <div class="welcome" id="welcome">
-          <span class="eyebrow">MEET FILIP, THROUGH AI</span>
-          <h2>What would you like<br>to know about Filip?</h2>
-          <p>{{ 'Ask about his background, technical skills, experience, or the projects he has worked on.' if chat_enabled else 'Add GEMINI_API_KEY to .env, then restart the app.' }}</p>
+          <div class="orb" aria-hidden="true"><span>FJ</span></div><span class="eyebrow">READY WHEN YOU ARE</span>
+          <h2>What are you curious about?</h2><p>Ask about Filip's background, technical decisions, or what he has been building lately.</p>
           <div class="suggestions" aria-label="Suggested questions">
-            <button type="button" data-question="What is Filip's professional background?">Professional background</button>
-            <button type="button" data-question="What technologies does Filip work with?">Technical skills</button>
-            <button type="button" data-question="Tell me about Filip's most interesting projects.">Featured projects</button>
+            <button type="button" data-question="What is Filip's professional background?"><span>01</span>Professional background</button>
+            <button type="button" data-question="What technologies does Filip work with?"><span>02</span>Technical toolkit</button>
+            <button type="button" data-question="What is Filip's latest GitHub project?"><span>03</span>Latest project</button>
           </div>
         </div>
       </div>
-
       <div class="composer-wrap">
-        <form class="composer" id="chat-form">
-          <textarea id="message" rows="1" maxlength="4000" placeholder="Message the assistant…" aria-label="Your message" required></textarea>
-          <button class="send" id="send" type="submit" aria-label="Send message">➜</button>
-        </form>
-        <div class="composer-meta">
-          <span>Enter to send · Shift + Enter for a new line</span>
-          <span class="sources"><b>Sources</b> Documents <i class="{{ 'active' if github_enabled else '' }}">GitHub {{ 'configured' if github_enabled else 'not configured' }}</i></span>
-        </div>
+        <form class="composer" id="chat-form"><textarea id="message" rows="1" maxlength="4000" placeholder="Ask anything about Filip…" aria-label="Your message" required></textarea><button class="send" id="send" type="submit" aria-label="Send message">↑</button></form>
+        <div class="composer-meta"><span>↵ Send</span><span>Shift + ↵ New line</span><span class="model-label">GEMINI · RAG · MCP</span></div>
       </div>
     </section>
   </main>
