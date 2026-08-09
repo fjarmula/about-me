@@ -41,7 +41,7 @@
         </form>
         <div class="composer-meta">
           <span>Enter to send · Shift + Enter for a new line</span>
-          <span class="sources"><b>Sources</b> Documents <i>GitHub soon</i></span>
+          <span class="sources"><b>Sources</b> Documents <i class="{{ 'active' if github_enabled else '' }}">GitHub {{ 'configured' if github_enabled else 'not configured' }}</i></span>
         </div>
       </div>
     </section>

@@ -9,6 +9,7 @@ from fastapi.templating import Jinja2Templates
 from app.agent import AgentConfigurationError, run_agent
 from app.core.config import settings
 from app.custom_types import ChatRequest, ChatResponse
+from app.github_mcp import is_github_configured
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +29,10 @@ def read_root(request: Request):
     return templates.TemplateResponse(
         request,
         "index.html",
-        {"chat_enabled": bool(settings.GEMINI_API_KEY)},
+        {
+            "chat_enabled": bool(settings.GEMINI_API_KEY),
+            "github_enabled": is_github_configured(),
+        },
     )
 
 

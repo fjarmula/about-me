@@ -1,7 +1,7 @@
 # Filip Jarmula's AI Assistant
 
-An AI assistant that answers questions about Filip using his documents as a
-grounded knowledge source. GitHub will be added as an additional source later.
+An AI assistant that answers questions about Filip using his documents and
+GitHub repositories as grounded knowledge sources.
 
 ## Project Structure
 
@@ -10,6 +10,7 @@ app/
 ├── __init__.py
 ├── agent.py             # Gemini agent configuration
 ├── custom_types.py      # Shared Pydantic models
+├── github_mcp.py        # Read-only GitHub MCP client
 ├── ingest.py            # PDF/TXT ingestion command
 ├── main.py              # FastAPI application entry point
 ├── vector_db.py         # Persistent Chroma retrieval
@@ -56,6 +57,20 @@ uv run python -m app.ingest
 The generated Chroma database is stored in `data/chroma/` and is also ignored
 by Git. Ingestion replaces the existing collection so removed or edited files
 do not leave stale chunks behind.
+
+## Connect GitHub MCP
+
+Create a fine-grained GitHub personal access token with read-only access to the
+repositories the assistant may inspect. Add the token and your username to
+`.env`:
+
+```dotenv
+GITHUB_PERSONAL_ACCESS_TOKEN=github_pat_your_token
+GITHUB_USERNAME=your_github_username
+```
+
+The app connects to GitHub's official remote MCP server and requests only the
+`repos` toolset in read-only mode. Restart the app after changing `.env`.
 
 ## Running Locally
 
