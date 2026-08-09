@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.idea/
+.vercel/
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.py[cod]
+.Python
+.DS_Store
