@@ -1,28 +1,27 @@
-# About Me Chat App
+# Filip Jarmula's AI Assistant
 
-A simple Gemini-powered chat application built with FastAPI, LangChain, and Jinja2.
+An AI assistant that answers questions about Filip using his documents as a
+grounded knowledge source. GitHub will be added as an additional source later.
 
 ## Project Structure
-
-This example follows the [larger applications](https://fastapi.tiangolo.com/tutorial/bigger-applications/) pattern from the FastAPI docs:
 
 ```
 app/
 ├── __init__.py
 ├── agent.py             # Gemini agent configuration
 ├── custom_types.py      # Shared Pydantic models
+├── ingest.py            # PDF/TXT ingestion command
 ├── main.py              # FastAPI application entry point
+├── vector_db.py         # Persistent Chroma retrieval
 ├── templates/
-│   └── index.html       # Landing page template
-├── api/
-│   ├── __init__.py
-│   ├── main.py          # API router assembly
-│   └── routes/
-│       ├── __init__.py
-│       └── items.py     # Item endpoints
+│   └── index.html       # Chat page markup
 └── core/
     ├── __init__.py
     └── config.py        # Application settings
+public/
+├── chat.js              # Browser chat behavior
+├── styles.css           # Chat interface styles
+└── favicon.ico
 ```
 
 ## Getting Started
@@ -39,7 +38,24 @@ Add your Gemini API key to `.env`:
 ```dotenv
 GEMINI_API_KEY=your_api_key
 GEMINI_MODEL=gemini-2.5-flash
+GEMINI_EMBEDDING_MODEL=models/gemini-embedding-001
 ```
+
+## Add Knowledge for RAG
+
+Place your resume and other source documents in the `knowledge/` directory. PDF
+and UTF-8 text files are supported. The files are ignored by Git so personal
+documents are not committed accidentally.
+
+Build or rebuild the local vector database after changing the documents:
+
+```bash
+uv run python -m app.ingest
+```
+
+The generated Chroma database is stored in `data/chroma/` and is also ignored
+by Git. Ingestion replaces the existing collection so removed or edited files
+do not leave stale chunks behind.
 
 ## Running Locally
 
@@ -56,8 +72,6 @@ to emulate the Vercel environment locally.
 |--------|------|-------------|
 | `GET` | `/` | Chat interface |
 | `POST` | `/chat` | Send a message and conversation history |
-| `GET` | `/api/v1/items/` | List sample items |
-| `GET` | `/api/v1/items/{item_id}` | Get item by ID |
 | `GET` | `/docs` | Interactive API docs (Swagger UI) |
 
 ## Deploying to Vercel

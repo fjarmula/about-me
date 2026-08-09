@@ -2,11 +2,11 @@ import logging
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from app.agent import AgentConfigurationError, run_agent
-from app.api.main import api_router
 from app.core.config import settings
 from app.custom_types import ChatRequest, ChatResponse
 
@@ -18,10 +18,9 @@ app = FastAPI(
     version=settings.VERSION,
 )
 
-app.include_router(api_router, prefix=settings.API_V1_STR)
-
-templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 PUBLIC_DIR = Path(__file__).parent.parent / "public"
+templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
+app.mount("/static", StaticFiles(directory=PUBLIC_DIR), name="static")
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -47,8 +46,3 @@ async def chat(payload: ChatRequest) -> ChatResponse:
         ) from exc
 
     return ChatResponse(reply=reply)
-
-
-@app.get("/favicon.ico", include_in_schema=False)
-def favicon() -> FileResponse:
-    return FileResponse(PUBLIC_DIR / "favicon.ico")

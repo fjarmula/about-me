@@ -1,24 +1,51 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="A simple AI chat built with FastAPI and Gemini.">
-  <title>Simple AI Chat</title><link rel="icon" href="/favicon.ico">
-  <style>
-    :root{color-scheme:dark;--bg:#080b12;--panel:rgba(18,23,35,.84);--line:rgba(255,255,255,.09);--text:#f5f7fb;--muted:#98a2b3;--accent:#8b7cff;--mint:#5eead4;--danger:#fda4af}*{box-sizing:border-box}body{margin:0;min-height:100vh;overflow:hidden;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);background:radial-gradient(circle at 12% 8%,rgba(139,124,255,.17),transparent 28rem),radial-gradient(circle at 88% 92%,rgba(94,234,212,.1),transparent 30rem),var(--bg)}button,textarea{font:inherit}.shell{width:min(920px,100%);height:100vh;margin:auto;padding:20px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:16px}.topbar,.chat{border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(20px);box-shadow:0 24px 70px rgba(0,0,0,.3)}.topbar{min-height:66px;padding:12px 16px;border-radius:20px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px}.mark{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;color:#0a0d14;font-size:20px;font-weight:800;background:linear-gradient(135deg,var(--mint),var(--accent));box-shadow:0 8px 24px rgba(139,124,255,.28)}.brand h1{margin:0;font-size:15px}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.status-dot{width:7px;height:7px;border-radius:50%;background:{{ '#5eead4' if chat_enabled else '#fda4af' }};box-shadow:0 0 12px currentColor}.chat{min-height:0;border-radius:26px;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto}.messages{min-height:0;padding:32px clamp(18px,5vw,58px);overflow-y:auto;scroll-behavior:smooth}.welcome{height:100%;min-height:260px;display:grid;place-content:center;text-align:center}.welcome-icon{width:62px;height:62px;margin:0 auto 18px;display:grid;place-items:center;border:1px solid rgba(139,124,255,.35);border-radius:20px;background:rgba(139,124,255,.1);color:#bcb4ff;font-size:28px}.welcome h2{margin:0;font-size:clamp(26px,5vw,38px);letter-spacing:-.04em}.welcome p{max-width:470px;margin:12px auto 0;color:var(--muted);line-height:1.65}.message{display:flex;gap:11px;margin:0 0 22px;animation:enter .24s ease-out}.message.user{justify-content:flex-end}.avatar{flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,var(--mint),var(--accent));color:#10131b;font-size:12px;font-weight:800}.bubble{max-width:min(72ch,82%);padding:11px 14px;border:1px solid var(--line);border-radius:6px 17px 17px;color:#e8ebf2;background:rgba(255,255,255,.045);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.user .bubble{border-color:rgba(139,124,255,.22);border-radius:17px 17px 6px 17px;background:rgba(139,124,255,.14)}.message.error .bubble{color:var(--danger);border-color:rgba(253,164,175,.22)}.typing{display:flex;gap:5px;padding:8px 2px}.typing span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:pulse 1s infinite}.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}.composer-wrap{padding:0 clamp(14px,3vw,28px) 24px}.composer{padding:8px 8px 8px 16px;display:flex;align-items:flex-end;gap:10px;border:1px solid rgba(255,255,255,.12);border-radius:18px;background:rgba(6,9,15,.76);transition:.2s}.composer:focus-within{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(139,124,255,.09)}textarea{width:100%;max-height:150px;min-height:42px;padding:10px 0;resize:none;border:0;outline:0;color:var(--text);background:transparent;line-height:1.45}textarea::placeholder{color:#667085}.send{flex:0 0 42px;width:42px;height:42px;border:0;border-radius:13px;color:white;background:linear-gradient(135deg,#7565f7,#9a8cff);cursor:pointer;transition:.18s}.send:hover{transform:translateY(-1px)}.send:disabled{opacity:.42;cursor:not-allowed;transform:none}.hint{margin:9px 0 0;color:#667085;text-align:center;font-size:11px}@keyframes enter{from{opacity:0;transform:translateY(7px)}}@keyframes pulse{0%,60%,100%{opacity:.35}30%{opacity:1;transform:translateY(-3px)}}@media(max-width:600px){.shell{padding:0;gap:0}.topbar,.chat{border-radius:0;border-left:0;border-right:0}.topbar{border-top:0}.chat{border-bottom:0}.messages{padding-top:24px}.bubble{max-width:88%}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important}}
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ask Filip Jarmula's AI assistant about his experience, skills, and projects.">
+  <title>Filip Jarmula's AI Assistant</title>
+  <link rel="icon" href="{{ url_for('static', path='favicon.ico') }}">
+  <link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}">
 </head>
-<body><main class="shell">
-  <header class="topbar"><div class="brand"><div class="mark" aria-hidden="true">A</div><div><h1>Simple AI Chat</h1><p>Powered by Gemini + FastAPI</p></div></div><div class="status"><span class="status-dot"></span>{{ 'Ready' if chat_enabled else 'Setup required' }}</div></header>
-  <section class="chat" aria-label="Chat with the AI assistant">
-    <div class="messages" id="messages" aria-live="polite"><div class="welcome" id="welcome"><div class="welcome-icon" aria-hidden="true">✦</div><h2>How can I help?</h2><p>{{ 'Ask a question, explore an idea, or get help with a task.' if chat_enabled else 'Add GEMINI_API_KEY to your .env file, restart the app, and begin chatting.' }}</p></div></div>
-    <div class="composer-wrap"><form class="composer" id="chat-form"><textarea id="message" rows="1" maxlength="4000" placeholder="Message the assistant…" aria-label="Your message" required></textarea><button class="send" id="send" type="submit" aria-label="Send message">➜</button></form><p class="hint">Enter to send · Shift + Enter for a new line</p></div>
-  </section>
-</main>
-<script>
-const form=document.querySelector('#chat-form'),input=document.querySelector('#message'),send=document.querySelector('#send'),messages=document.querySelector('#messages'),history=[];
-function addMessage(role,content,isError=false){document.querySelector('#welcome')?.remove();const row=document.createElement('div');row.className=`message ${role}${isError?' error':''}`;if(role==='assistant'){const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent='AI';row.append(avatar)}const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=content;row.append(bubble);messages.append(row);messages.scrollTop=messages.scrollHeight;return row}
-function showTyping(){const row=addMessage('assistant',''),dots=document.createElement('div');dots.className='typing';for(let i=0;i<3;i++)dots.append(document.createElement('span'));row.querySelector('.bubble').append(dots);return row}function resize(){input.style.height='auto';input.style.height=`${Math.min(input.scrollHeight,150)}px`}
-input.addEventListener('input',resize);input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
-form.addEventListener('submit',async e=>{e.preventDefault();const text=input.value.trim();if(!text||send.disabled)return;const prior=history.slice(-20);addMessage('user',text);history.push({role:'user',content:text});input.value='';resize();send.disabled=input.disabled=true;const typing=showTyping();try{const response=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history:prior})}),data=await response.json();typing.remove();if(!response.ok)throw new Error(data.detail||'Something went wrong.');addMessage('assistant',data.reply);history.push({role:'assistant',content:data.reply})}catch(error){typing.remove();addMessage('assistant',error.message||'Unable to reach the assistant.',true)}finally{send.disabled=input.disabled=false;input.focus()}});
-</script></body></html>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">FJ</div>
+        <div><h1>Filip Jarmula's Assistant</h1><p>AI guide to Filip's work and experience</p></div>
+      </div>
+      <div class="status {{ 'ready' if chat_enabled else 'setup' }}">
+        <span class="status-dot"></span>{{ 'Online' if chat_enabled else 'Setup required' }}
+      </div>
+    </header>
+
+    <section class="chat" aria-label="Chat with the AI assistant">
+      <div class="messages" id="messages" aria-live="polite">
+        <div class="welcome" id="welcome">
+          <span class="eyebrow">MEET FILIP, THROUGH AI</span>
+          <h2>What would you like<br>to know about Filip?</h2>
+          <p>{{ 'Ask about his background, technical skills, experience, or the projects he has worked on.' if chat_enabled else 'Add GEMINI_API_KEY to .env, then restart the app.' }}</p>
+          <div class="suggestions" aria-label="Suggested questions">
+            <button type="button" data-question="What is Filip's professional background?">Professional background</button>
+            <button type="button" data-question="What technologies does Filip work with?">Technical skills</button>
+            <button type="button" data-question="Tell me about Filip's most interesting projects.">Featured projects</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <form class="composer" id="chat-form">
+          <textarea id="message" rows="1" maxlength="4000" placeholder="Message the assistant…" aria-label="Your message" required></textarea>
+          <button class="send" id="send" type="submit" aria-label="Send message">➜</button>
+        </form>
+        <div class="composer-meta">
+          <span>Enter to send · Shift + Enter for a new line</span>
+          <span class="sources"><b>Sources</b> Documents <i>GitHub soon</i></span>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="{{ url_for('static', path='chat.js') }}" defer></script>
+</body>
+</html>

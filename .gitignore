@@ -10,3 +10,6 @@ __pycache__/
 *.py[cod]
 .Python
 .DS_Store
+knowledge/*
+!knowledge/.gitkeep
+data/chroma/

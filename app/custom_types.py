@@ -5,11 +5,15 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    PROJECT_NAME: str = "About Me"
+    PROJECT_NAME: str = "Filip Jarmula's AI Assistant"
     VERSION: str = "0.1.0"
-    API_V1_STR: str = "/api/v1"
     GEMINI_API_KEY: str | None = None
     GEMINI_MODEL: str = "gemini-2.5-flash"
+    GEMINI_EMBEDDING_MODEL: str = "models/gemini-embedding-001"
+    KNOWLEDGE_DIR: str = "knowledge"
+    VECTOR_DB_DIR: str = "data/chroma"
+    VECTOR_DB_COLLECTION: str = "about_me_documents"
+    RAG_RESULTS: int = Field(default=4, ge=1, le=10)
 
     model_config = SettingsConfigDict(extra="ignore")
 
@@ -34,3 +38,9 @@ class ChatRequest(BaseModel):
 
 class ChatResponse(BaseModel):
     reply: str
+
+
+class IngestionResult(BaseModel):
+    files: int
+    pages: int
+    chunks: int
