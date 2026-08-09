@@ -541,6 +541,14 @@ body::before {
   animation: pulse 1.4s infinite
 }
 
+.activity.github span {
+  background: var(--cyan)
+}
+
+.activity.neutral span {
+  background: #858998
+}
+
 .composer-wrap {
   padding: 0 clamp(16px,4vw,46px) 18px
 }

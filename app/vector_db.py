@@ -8,6 +8,12 @@ from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from app.core.config import PROJECT_ROOT, settings
 
 _META_QUESTIONS = {
+    "hello",
+    "hey",
+    "hi",
+    "how are you",
+    "thank you",
+    "thanks",
     "who are you",
     "what are you",
     "what is your name",

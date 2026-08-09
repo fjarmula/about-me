@@ -3,6 +3,31 @@ const input = document.querySelector("#message");
 const sendButton = document.querySelector("#send");
 const messages = document.querySelector("#messages");
 const history = [];
+const metaQuestions = new Set([
+  "hello",
+  "hey",
+  "hi",
+  "how are you",
+  "thank you",
+  "thanks",
+  "who are you",
+  "what are you",
+  "what is your name",
+  "introduce yourself",
+]);
+const githubTerms = [
+  "github",
+  "repository",
+  "repositories",
+  "repo",
+  "project",
+  "projects",
+  "stack",
+  "source code",
+  "codebase",
+  "commit",
+  "commits",
+];
 
 function createSourceBar(sources) {
   if (sources.length === 0) return null;
@@ -58,10 +83,25 @@ function addMessage(role, content, options = {}) {
   return row;
 }
 
-function showThinkingIndicator() {
+function getActivity(message) {
+  const normalized = message.toLowerCase().trim().replace(/[?.!]+$/, "");
+  if (metaQuestions.has(normalized)) {
+    return { kind: "neutral", label: "Thinking…" };
+  }
+
+  const usesGithub = githubTerms.some((term) =>
+    new RegExp(`\\b${term.replace(" ", "\\s+")}\\b`).test(normalized),
+  );
+  return usesGithub
+    ? { kind: "github", label: "Scanning GitHub repositories…" }
+    : { kind: "documents", label: "Retrieving from Vector DB…" };
+}
+
+function showThinkingIndicator(message) {
+  const activity = getActivity(message);
   const row = addMessage("assistant", "");
   row.querySelector(".bubble").innerHTML =
-    '<div class="activity"><span></span>Thinking…</div>';
+    `<div class="activity ${activity.kind}"><span></span>${activity.label}</div>`;
   return row;
 }
 
@@ -103,7 +143,7 @@ form.addEventListener("submit", async (event) => {
   input.value = "";
   resizeInput();
   setLoading(true);
-  const thinkingIndicator = showThinkingIndicator();
+  const thinkingIndicator = showThinkingIndicator(message);
 
   try {
     const response = await fetch("/chat", {
