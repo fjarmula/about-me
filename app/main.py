@@ -1,5 +1,7 @@
 import logging
+from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import AsyncIterator
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
@@ -11,13 +13,22 @@ from app.core.config import settings
 from app.custom_types import ChatRequest, ChatResponse
 from app.github_mcp import is_github_configured
 from app.markdown_renderer import render_markdown
+from app.vector_db import close_vector_db
 
 logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    yield
+    close_vector_db()
+
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
     description=settings.PROJECT_NAME,
     version=settings.VERSION,
+    lifespan=lifespan,
 )
 
 APP_DIR = Path(__file__).parent

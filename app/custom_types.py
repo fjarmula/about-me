@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     GEMINI_MODEL: str = "gemini-3.5-flash-lite"
     GEMINI_EMBEDDING_MODEL: str = "models/gemini-embedding-001"
     KNOWLEDGE_DIR: str = "knowledge"
-    VECTOR_DB_DIR: str = "data/chroma"
+    VECTOR_DB_DIR: str = "data/qdrant"
     VECTOR_DB_COLLECTION: str = "about_me_documents"
     RAG_RESULTS: int = Field(default=4, ge=1, le=10)
     GITHUB_MCP_URL: str = "https://api.githubcopilot.com/mcp/"

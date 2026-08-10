@@ -14,7 +14,7 @@ app/
 ├── ingest.py            # PDF/TXT ingestion command
 ├── main.py              # FastAPI application entry point
 ├── markdown_renderer.py # Safe assistant-response formatting
-├── vector_db.py         # Persistent Chroma retrieval
+├── vector_db.py         # Persistent Qdrant retrieval
 ├── templates/
 │   └── index.html       # Chat page markup
 └── core/
@@ -55,7 +55,7 @@ Build or rebuild the local vector database after changing the documents:
 uv run python -m app.ingest
 ```
 
-The generated Chroma database is stored in `data/chroma/` and is also ignored
+The generated Qdrant database is stored in `data/qdrant/` and is also ignored
 by Git. Ingestion replaces the existing collection so removed or edited files
 do not leave stale chunks behind.
 

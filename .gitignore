@@ -13,3 +13,4 @@ __pycache__/
 knowledge/*
 !knowledge/.gitkeep
 data/chroma/
+data/qdrant/

@@ -1,6 +1,6 @@
 import argparse
-import hashlib
 from pathlib import Path
+from uuid import NAMESPACE_URL, uuid5
 
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -8,7 +8,7 @@ from pypdf import PdfReader
 
 from app.core.config import settings
 from app.custom_types import IngestionResult
-from app.vector_db import get_vector_store, project_path
+from app.vector_db import close_vector_db, project_path, replace_documents
 
 SUPPORTED_SUFFIXES = {".pdf", ".txt"}
 
@@ -63,7 +63,7 @@ def document_id(document: Document) -> str:
             document.page_content,
         )
     )
-    return hashlib.sha256(identity.encode("utf-8")).hexdigest()
+    return str(uuid5(NAMESPACE_URL, identity))
 
 
 def ingest_documents(source_dir: Path | None = None) -> IngestionResult:
@@ -88,16 +88,14 @@ def ingest_documents(source_dir: Path | None = None) -> IngestionResult:
     if not chunks:
         raise ValueError("The documents did not contain any extractable text.")
 
-    vector_store = get_vector_store()
-    vector_store.reset_collection()
-    vector_store.add_documents(chunks, ids=[document_id(chunk) for chunk in chunks])
+    replace_documents(chunks, [document_id(chunk) for chunk in chunks])
 
     return IngestionResult(files=len(paths), pages=len(documents), chunks=len(chunks))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Build the local Chroma database from PDF and TXT documents."
+        description="Build the local Qdrant database from PDF and TXT documents."
     )
     parser.add_argument(
         "--source",
@@ -110,6 +108,8 @@ def main() -> None:
         result = ingest_documents(args.source)
     except (FileNotFoundError, ValueError) as exc:
         parser.error(str(exc))
+    finally:
+        close_vector_db()
 
     print(
         f"Indexed {result.files} file(s), {result.pages} page(s), "
