@@ -57,11 +57,16 @@ class AssistantAnswer(BaseModel):
 
 class GroundedAnswer(BaseModel):
     reply: str = Field(description="The Markdown answer shown to the user.")
-    source_used: bool = Field(
+    used_documents: bool = Field(
         description=(
-            "True only when the answer contains a fact learned from the supplied "
-            "document context or GitHub results; false when the source was merely "
-            "searched, had no answer, or the response uses general knowledge."
+            "True only when information from the supplied document context "
+            "contributes to the answer."
+        )
+    )
+    used_github: bool = Field(
+        description=(
+            "True only when information from a GitHub tool result contributes "
+            "to the answer."
         )
     )
 
