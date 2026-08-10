@@ -6,9 +6,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "Filip Jarmula's AI Assistant"
-    VERSION: str = "0.6.1"
+    VERSION: str = "0.6.2"
     GEMINI_API_KEY: str | None = None
-    GEMINI_MODEL: str = "gemini-2.5-flash"
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
     GEMINI_EMBEDDING_MODEL: str = "models/gemini-embedding-001"
     KNOWLEDGE_DIR: str = "knowledge"
     VECTOR_DB_DIR: str = "data/chroma"
@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     RAG_RESULTS: int = Field(default=4, ge=1, le=10)
     GITHUB_MCP_URL: str = "https://api.githubcopilot.com/mcp/"
     GITHUB_PERSONAL_ACCESS_TOKEN: str | None = None
-    GITHUB_USERNAME: str | None = None
+    GITHUB_USERNAME: str | None = "fjarmula"
 
     model_config = SettingsConfigDict(extra="ignore")
 
