@@ -27,6 +27,10 @@ def project_path(path: str) -> Path:
     return candidate if candidate.is_absolute() else PROJECT_ROOT / candidate
 
 
+def is_vector_db_configured() -> bool:
+    return bool(settings.QDRANT_URL) or not settings.VERCEL
+
+
 @lru_cache
 def get_embeddings() -> GoogleGenerativeAIEmbeddings:
     if not settings.GEMINI_API_KEY:
@@ -40,6 +44,12 @@ def get_embeddings() -> GoogleGenerativeAIEmbeddings:
 
 @lru_cache
 def get_qdrant_client() -> QdrantClient:
+    if settings.QDRANT_URL:
+        return QdrantClient(
+            url=settings.QDRANT_URL,
+            api_key=settings.QDRANT_API_KEY,
+        )
+
     path = project_path(settings.VECTOR_DB_DIR)
     path.mkdir(parents=True, exist_ok=True)
     return QdrantClient(path=str(path))
@@ -77,6 +87,8 @@ def replace_documents(documents: list[Document], ids: list[str]) -> None:
 
 
 def retrieve_context(query: str) -> list[Document]:
+    if not is_vector_db_configured():
+        return []
     if query.strip().lower().rstrip("?.!") in _META_QUESTIONS:
         return []
 

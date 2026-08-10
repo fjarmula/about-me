@@ -63,6 +63,10 @@ The generated Qdrant database is stored in `data/qdrant/` and is also ignored
 by Git. Ingestion replaces the existing collection so removed or edited files
 do not leave stale chunks behind.
 
+For a hosted Qdrant deployment, set `QDRANT_URL` and `QDRANT_API_KEY` before
+running the same ingestion command. The app then indexes and queries that remote
+collection instead of local storage.
+
 ## Connect GitHub MCP
 
 Create a fine-grained GitHub personal access token with read-only access to the
@@ -95,6 +99,7 @@ to emulate the Vercel environment locally.
 
 ## Deployment Note
 
-The current Qdrant configuration stores vectors on local disk and therefore
-requires a host with persistent storage. Before deploying to a serverless platform
-such as Vercel, switch the vector-store configuration to a hosted Qdrant instance.
+Vercel serves files from `public/` through its CDN. Configure `GEMINI_API_KEY`,
+`GITHUB_PERSONAL_ACCESS_TOKEN`, `QDRANT_URL`, and `QDRANT_API_KEY` in the Vercel
+project settings. Run ingestion with the hosted Qdrant variables locally before
+deploying so the remote collection contains the document chunks.

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Ask Filip Jarmula's AI assistant about his experience, skills, and projects.">
   <title>Filip Jarmula's AI Assistant</title>
-  <link rel="icon" href="{{ url_for('static', path='favicon.ico') }}">
-  <link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}?v={{ app_version }}">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/styles.css?v={{ app_version }}">
 </head>
 <body>
   <main class="shell">
@@ -27,13 +27,13 @@
 
       <div class="knowledge-panel">
         <p>KNOWLEDGE LAYERS</p>
-        <div class="knowledge-card active">
+        <div class="knowledge-card {{ 'active' if documents_enabled else '' }}">
           <span class="source-icon">D</span>
           <span>
             <b>Career knowledge</b>
             <small>Experience · skills · education</small>
           </span>
-          <i>LIVE</i>
+          <i>{{ 'LIVE' if documents_enabled else 'OFF' }}</i>
         </div>
         <div class="knowledge-card {{ 'active' if github_enabled else '' }}">
           <span class="source-icon">G</span>
@@ -90,6 +90,6 @@
       </div>
     </section>
   </main>
-  <script src="{{ url_for('static', path='chat.js') }}?v={{ app_version }}" defer></script>
+  <script src="/chat.js?v={{ app_version }}" defer></script>
 </body>
 </html>

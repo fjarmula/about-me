@@ -13,7 +13,10 @@ class Settings(BaseSettings):
     KNOWLEDGE_DIR: str = "knowledge"
     VECTOR_DB_DIR: str = "data/qdrant"
     VECTOR_DB_COLLECTION: str = "about_me_documents"
+    QDRANT_URL: str | None = None
+    QDRANT_API_KEY: str | None = None
     RAG_RESULTS: int = Field(default=4, ge=1, le=10)
+    VERCEL: bool = False
     GITHUB_MCP_URL: str = "https://api.githubcopilot.com/mcp/"
     GITHUB_PERSONAL_ACCESS_TOKEN: str | None = None
     GITHUB_USERNAME: str | None = "fjarmula"

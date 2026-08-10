@@ -13,7 +13,7 @@ from app.core.config import settings
 from app.custom_types import ChatRequest, ChatResponse
 from app.github_mcp import is_github_configured
 from app.markdown_renderer import render_markdown
-from app.vector_db import close_vector_db
+from app.vector_db import close_vector_db, is_vector_db_configured
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +34,6 @@ app = FastAPI(
 APP_DIR = Path(__file__).parent
 PUBLIC_DIR = APP_DIR.parent / "public"
 templates = Jinja2Templates(directory=APP_DIR / "templates")
-app.mount("/static", StaticFiles(directory=PUBLIC_DIR), name="static")
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -44,6 +43,7 @@ def read_root(request: Request):
         "index.html",
         {
             "chat_enabled": bool(settings.GEMINI_API_KEY),
+            "documents_enabled": is_vector_db_configured(),
             "github_enabled": is_github_configured(),
             "app_version": settings.VERSION,
         },
@@ -68,3 +68,8 @@ async def chat(payload: ChatRequest) -> ChatResponse:
         reply_html=render_markdown(result.reply),
         sources=result.sources,
     )
+
+
+# Vercel serves public/ from its CDN. This fallback serves the same root URLs locally.
+if PUBLIC_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=PUBLIC_DIR), name="public")
