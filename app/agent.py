@@ -32,6 +32,8 @@ SYSTEM_PROMPT = """You are Filip Jarmuła's portfolio assistant, helping visitor
 * When referencing GitHub projects, link **only** the repositories directly discussed in your response.
 * Format lists cleanly with one item per line.
 """
+
+
 class AgentConfigurationError(RuntimeError):
     """Raised when the language model is not configured."""
 
@@ -126,7 +128,7 @@ async def run_agent(
     if not reply:
         raise RuntimeError("The model returned an empty response.")
 
-    sources = []
+    sources: list[SourceInfo] = []
     if answer.used_documents and documents:
         sources.append(SourceInfo(kind="documents", label="Vector DB"))
     if answer.used_github and tool_was_called:

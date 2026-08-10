@@ -8,7 +8,7 @@ GitHub repositories as grounded knowledge sources.
 ```
 app/
 ├── __init__.py
-├── agent.py             # Source routing and Gemini orchestration
+├── agent.py             # Gemini and source orchestration
 ├── custom_types.py      # Shared Pydantic models
 ├── github_mcp.py        # Read-only GitHub MCP client
 ├── ingest.py            # PDF/TXT ingestion command
@@ -35,13 +35,17 @@ uv sync
 cp .env.example .env
 ```
 
-Add your Gemini API key to `.env`:
+Add your Gemini API key to `.env`. The GitHub token is optional and enables
+repository search:
 
 ```dotenv
 GEMINI_API_KEY=your_api_key
-GEMINI_MODEL=gemini-2.5-flash
-GEMINI_EMBEDDING_MODEL=models/gemini-embedding-001
+GITHUB_PERSONAL_ACCESS_TOKEN=your_github_token
 ```
+
+Model names, storage paths, and retrieval settings have defaults in
+`app/custom_types.py`. Override them through `.env` only when needed; all supported
+overrides are documented in `.env.example`.
 
 ## Add Knowledge for RAG
 
@@ -62,12 +66,11 @@ do not leave stale chunks behind.
 ## Connect GitHub MCP
 
 Create a fine-grained GitHub personal access token with read-only access to the
-repositories the assistant may inspect. Add the token and your username to
-`.env`:
+repositories the assistant may inspect. The username defaults to `fjarmula`; set
+`GITHUB_USERNAME` only if that changes.
 
 ```dotenv
 GITHUB_PERSONAL_ACCESS_TOKEN=github_pat_your_token
-GITHUB_USERNAME=your_github_username
 ```
 
 The app connects to GitHub's official remote MCP server and requests only the
@@ -90,13 +93,8 @@ to emulate the Vercel environment locally.
 | `POST` | `/chat` | Send a message and conversation history |
 | `GET` | `/docs` | Interactive API docs (Swagger UI) |
 
-## Deploying to Vercel
+## Deployment Note
 
-Deploy your project to Vercel with the following command:
-
-```bash
-npm install -g vercel
-vercel --prod
-```
-
-Or `git push` to your repository with our [git integration](https://vercel.com/docs/deployments/git).
+The current Qdrant configuration stores vectors on local disk and therefore
+requires a host with persistent storage. Before deploying to a serverless platform
+such as Vercel, switch the vector-store configuration to a hosted Qdrant instance.

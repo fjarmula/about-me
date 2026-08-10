@@ -61,7 +61,7 @@ function addMessage(role, content, options = {}) {
 function showThinkingIndicator() {
   const row = addMessage("assistant", "");
   row.querySelector(".bubble").innerHTML =
-    '<div class="activity neutral"><span></span>Thinking…</div>';
+    '<div class="activity"><span></span>Thinking…</div>';
   return row;
 }
 
