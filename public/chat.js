@@ -4,6 +4,18 @@ const sendButton = document.querySelector("#send");
 const messages = document.querySelector("#messages");
 const history = [];
 
+function updateKeyboardOffset() {
+  const viewport = window.visualViewport;
+  const keyboardOffset =
+    viewport && document.activeElement === input
+      ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
+      : 0;
+  document.documentElement.style.setProperty(
+    "--keyboard-offset",
+    `${keyboardOffset}px`,
+  );
+}
+
 function createSourceBar(sources) {
   if (sources.length === 0) return null;
 
@@ -85,6 +97,12 @@ for (const button of document.querySelectorAll("[data-question]")) {
 }
 
 input.addEventListener("input", resizeInput);
+input.addEventListener("focus", updateKeyboardOffset);
+input.addEventListener("blur", () => {
+  document.documentElement.style.setProperty("--keyboard-offset", "0px");
+});
+window.visualViewport?.addEventListener("resize", updateKeyboardOffset);
+window.visualViewport?.addEventListener("scroll", updateKeyboardOffset);
 input.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
