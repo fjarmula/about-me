@@ -9,7 +9,14 @@ from langchain_core.tools import BaseTool
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from app.core import config
-from app.custom_types import AssistantAnswer, ChatMessage, GroundedAnswer, SourceInfo
+from app.custom_types import (
+    AssistantAnswer,
+    ChatMessage,
+    GroundedAnswer,
+    RetrievalMode,
+    RouteDecision,
+    SourceInfo,
+)
 from app.github_mcp import get_github_tools
 from app.routing import classify_question
 from app.vector_db import retrieve_context
@@ -55,13 +62,21 @@ def build_messages(
     question: str,
     history: list[ChatMessage],
     documents: list[Document],
+    retrieval_mode: RetrievalMode,
 ) -> list[dict[str, str]]:
     context = format_context(documents)
-    content = (
-        f"Document context:\n{context}\n\nQuestion:\n{question}"
-        if context
-        else question
-    )
+    if context:
+        broad_instruction = (
+            "This is a broad question. Before answering, scan every context chunk "
+            "for relevant category members, including items mentioned indirectly.\n\n"
+            if retrieval_mode == "broad"
+            else ""
+        )
+        content = (
+            f"{broad_instruction}Document context:\n{context}\n\nQuestion:\n{question}"
+        )
+    else:
+        content = question
     return [
         *(message.model_dump() for message in history),
         {"role": "user", "content": content},
@@ -100,25 +115,28 @@ async def answer_without_github(
     )
 
 
-async def retrieve_documents(message: str) -> list[Document]:
+async def retrieve_documents(
+    message: str,
+    mode: RetrievalMode,
+) -> list[Document]:
     try:
-        return await asyncio.to_thread(retrieve_context, message)
+        return await asyncio.to_thread(retrieve_context, message, mode)
     except Exception:
         logger.exception("Could not retrieve document context")
         return []
 
 
 async def select_sources(
-    route: str,
+    decision: RouteDecision,
     message: str,
 ) -> tuple[list[Document], list[BaseTool]]:
-    if route == "profile":
-        return await retrieve_documents(message), []
-    if route == "github":
+    if decision.route == "profile":
+        return await retrieve_documents(message, decision.retrieval_mode), []
+    if decision.route == "github":
         return [], await get_github_tools()
-    if route == "combined":
+    if decision.route == "combined":
         documents, tools = await asyncio.gather(
-            retrieve_documents(message),
+            retrieve_documents(message, decision.retrieval_mode),
             get_github_tools(),
         )
         return documents, tools
@@ -132,8 +150,13 @@ async def run_agent(
     conversation = history or []
     model = get_model()
     decision = await classify_question(get_router_model(), message, conversation)
-    documents, tools = await select_sources(decision.route, message)
-    messages = build_messages(message, conversation, documents)
+    documents, tools = await select_sources(decision, message)
+    messages = build_messages(
+        message,
+        conversation,
+        documents,
+        decision.retrieval_mode,
+    )
 
     if tools:
         answer, tool_was_called = await answer_from_github(model, messages, tools)

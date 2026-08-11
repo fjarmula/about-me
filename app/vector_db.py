@@ -7,6 +7,7 @@ from langchain_qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient, models
 
 from app.core import config
+from app.custom_types import RetrievalMode
 
 
 def project_path(path: str) -> Path:
@@ -73,7 +74,10 @@ def replace_documents(documents: list[Document], ids: list[str]) -> None:
     get_vector_store().add_documents(documents, ids=ids)
 
 
-def retrieve_context(query: str) -> list[Document]:
+def retrieve_context(
+    query: str,
+    mode: RetrievalMode = "focused",
+) -> list[Document]:
     if not is_vector_db_configured():
         return []
 
@@ -81,4 +85,12 @@ def retrieve_context(query: str) -> list[Document]:
     collection = config.VECTOR_DB_COLLECTION
     if not client.collection_exists(collection):
         return []
-    return get_vector_store().similarity_search(query, k=config.RAG_RESULTS)
+
+    vector_store = get_vector_store()
+    if mode == "broad":
+        return vector_store.max_marginal_relevance_search(
+            query,
+            k=config.RAG_BROAD_RESULTS,
+            fetch_k=config.RAG_BROAD_FETCH_K,
+        )
+    return vector_store.similarity_search(query, k=config.RAG_RESULTS)

@@ -15,7 +15,9 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 KNOWLEDGE_DIR = "knowledge"
 VECTOR_DB_DIR = "data/qdrant"
 VECTOR_DB_COLLECTION = "about_me_documents"
-RAG_RESULTS = 4
+RAG_RESULTS = 5
+RAG_BROAD_RESULTS = 10
+RAG_BROAD_FETCH_K = 40
 
 QDRANT_URL = os.getenv("QDRANT_URL")
 QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")

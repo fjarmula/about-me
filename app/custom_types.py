@@ -2,6 +2,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+RetrievalMode = Literal["focused", "broad"]
+
 
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
@@ -15,6 +17,7 @@ class ChatRequest(BaseModel):
 
 class RouteDecision(BaseModel):
     route: Literal["general", "profile", "github", "combined"]
+    retrieval_mode: RetrievalMode = "focused"
 
 
 class SourceInfo(BaseModel):

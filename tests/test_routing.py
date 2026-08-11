@@ -2,19 +2,87 @@ import unittest
 from unittest.mock import AsyncMock, patch
 
 from app.agent import select_sources
+from app.custom_types import RouteDecision
+from app.routing import classify_question
+
+
+class FakeStructuredRouter:
+    async def ainvoke(self, messages):
+        question = messages[-1].content
+        decisions = {
+            "Where does Filip study?": RouteDecision(route="profile"),
+            "What physics courses has Filip had?": RouteDecision(
+                route="profile", retrieval_mode="broad"
+            ),
+            "What technologies does Filip know?": RouteDecision(
+                route="profile", retrieval_mode="broad"
+            ),
+            "What is Filip's strongest project?": RouteDecision(route="combined"),
+            "What projects has Filip worked on?": RouteDecision(
+                route="combined", retrieval_mode="broad"
+            ),
+        }
+        return decisions[question]
+
+
+class FakeModel:
+    def with_structured_output(self, schema):
+        self.schema = schema
+        return FakeStructuredRouter()
 
 
 class RoutingTests(unittest.IsolatedAsyncioTestCase):
+    async def test_router_returns_route_and_retrieval_mode(self) -> None:
+        cases = {
+            "Where does Filip study?": ("profile", "focused"),
+            "What physics courses has Filip had?": ("profile", "broad"),
+            "What technologies does Filip know?": ("profile", "broad"),
+            "What is Filip's strongest project?": ("combined", "focused"),
+            "What projects has Filip worked on?": ("combined", "broad"),
+        }
+        model = FakeModel()
+
+        for question, expected in cases.items():
+            with self.subTest(question=question):
+                decision = await classify_question(model, question, [])
+                self.assertEqual((decision.route, decision.retrieval_mode), expected)
+
+        self.assertIs(model.schema, RouteDecision)
+
     async def test_general_route_does_not_retrieve_sources(self) -> None:
         with (
             patch("app.agent.retrieve_documents", new=AsyncMock()) as documents,
             patch("app.agent.get_github_tools", new=AsyncMock()) as github,
         ):
-            result = await select_sources("general", "Introduce yourself")
+            result = await select_sources(
+                RouteDecision(route="general"),
+                "Introduce yourself",
+            )
 
         self.assertEqual(result, ([], []))
         documents.assert_not_awaited()
         github.assert_not_awaited()
+
+    async def test_combined_route_passes_broad_mode_to_retrieval(self) -> None:
+        with (
+            patch(
+                "app.agent.retrieve_documents",
+                new=AsyncMock(return_value=[]),
+            ) as documents,
+            patch(
+                "app.agent.get_github_tools",
+                new=AsyncMock(return_value=[]),
+            ),
+        ):
+            await select_sources(
+                RouteDecision(route="combined", retrieval_mode="broad"),
+                "What projects has Filip worked on?",
+            )
+
+        documents.assert_awaited_once_with(
+            "What projects has Filip worked on?",
+            "broad",
+        )
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-Classify the user's question for Filip Jarmuła's portfolio assistant.
+Classify both the source route and retrieval mode for Filip Jarmuła's portfolio assistant.
 Routes:
 - general: greetings, assistant identity/capabilities, casual conversation, or general
   questions not asking for facts about Filip.
@@ -9,4 +9,13 @@ Routes:
   or project evidence for Filip's skills and experience.
 
 Project questions do not need to mention GitHub explicitly. Use recent context only to
-resolve references such as "there", "that project", or "he". Return one route.
+resolve references such as "there", "that project", or "he".
+
+Retrieval modes:
+- focused: one specific fact, repository, comparison, or narrow assessment.
+- broad: a list, overview, or category where the user expects multiple relevant items.
+
+Questions asking what or which courses, projects, skills, technologies, or experience
+Filip has are often broad. Do not mark a question broad merely because it contains a
+plural noun. For example, "What is Filip's strongest project?" is focused, while
+"What projects has Filip worked on?" is broad. Return one route and one retrieval mode.
