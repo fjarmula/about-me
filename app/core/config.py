@@ -9,6 +9,7 @@ PROJECT_NAME = "Filip Jarmula's AI Assistant"
 VERSION = "0.6.6"
 
 GEMINI_MODEL = "gemini-3.5-flash"
+GEMINI_ROUTER_MODEL = "gemini-3.5-flash-lite"
 GEMINI_EMBEDDING_MODEL = "models/gemini-embedding-001"
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 

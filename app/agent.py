@@ -44,7 +44,7 @@ def get_router_model() -> ChatGoogleGenerativeAI:
     if not config.GEMINI_API_KEY:
         raise AgentConfigurationError("Set GEMINI_API_KEY in .env to enable chat.")
     return ChatGoogleGenerativeAI(
-        model=config.GEMINI_MODEL,
+        model=config.GEMINI_ROUTER_MODEL,
         api_key=config.GEMINI_API_KEY,
     )
 
