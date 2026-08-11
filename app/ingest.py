@@ -10,11 +10,20 @@ from app.core import config
 from app.custom_types import IngestionResult
 from app.vector_db import close_vector_db, project_path, replace_documents
 
-SUPPORTED_SUFFIXES = {".pdf", ".txt"}
+SUPPORTED_SUFFIXES = {".pdf", ".txt", ".md"}
+FILE_TYPES = {".pdf": "pdf", ".txt": "text", ".md": "markdown"}
+
+
+def build_metadata(path: Path, source_root: Path) -> dict[str, str]:
+    return {
+        "source": str(path.relative_to(source_root)),
+        "file_name": path.name,
+        "file_type": FILE_TYPES[path.suffix.lower()],
+    }
 
 
 def load_pdf(path: Path, source_root: Path) -> list[Document]:
-    source = str(path.relative_to(source_root))
+    file_metadata = build_metadata(path, source_root)
     documents = []
     for page_number, page in enumerate(PdfReader(path).pages, start=1):
         text = page.extract_text()
@@ -22,7 +31,7 @@ def load_pdf(path: Path, source_root: Path) -> list[Document]:
             documents.append(
                 Document(
                     page_content=text,
-                    metadata={"source": source, "page": page_number},
+                    metadata={**file_metadata, "page": page_number},
                 )
             )
     return documents
@@ -35,7 +44,7 @@ def load_text(path: Path, source_root: Path) -> list[Document]:
     return [
         Document(
             page_content=text,
-            metadata={"source": str(path.relative_to(source_root))},
+            metadata=build_metadata(path, source_root),
         )
     ]
 
@@ -72,7 +81,8 @@ def ingest_documents(source_dir: Path | None = None) -> IngestionResult:
     paths = find_documents(source_root)
     if not paths:
         raise FileNotFoundError(
-            f"No PDF or TXT files found in {source_root}. Add documents and try again."
+            f"No supported knowledge files found in {source_root}. "
+            "Add PDF, TXT, or Markdown files and try again."
         )
 
     documents = []
@@ -80,8 +90,8 @@ def ingest_documents(source_dir: Path | None = None) -> IngestionResult:
         documents.extend(load_document(path, source_root))
 
     splitter = RecursiveCharacterTextSplitter(
-        chunk_size=1_000,
-        chunk_overlap=200,
+        chunk_size=900,
+        chunk_overlap=120,
         add_start_index=True,
     )
     chunks = splitter.split_documents(documents)
@@ -90,12 +100,16 @@ def ingest_documents(source_dir: Path | None = None) -> IngestionResult:
 
     replace_documents(chunks, [document_id(chunk) for chunk in chunks])
 
-    return IngestionResult(files=len(paths), pages=len(documents), chunks=len(chunks))
+    return IngestionResult(
+        files=len(paths),
+        source_documents=len(documents),
+        chunks=len(chunks),
+    )
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Build the local Qdrant database from PDF and TXT documents."
+        description="Build the Qdrant database from supported knowledge files."
     )
     parser.add_argument(
         "--source",
@@ -112,7 +126,7 @@ def main() -> None:
         close_vector_db()
 
     print(
-        f"Indexed {result.files} file(s), {result.pages} page(s), "
+        f"Indexed {result.files} file(s), {result.source_documents} source document(s), "
         f"and {result.chunks} chunk(s)."
     )
 

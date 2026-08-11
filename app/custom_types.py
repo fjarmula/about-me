@@ -1,4 +1,5 @@
 from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -34,7 +35,7 @@ class AssistantAnswer(BaseModel):
 
 class IngestionResult(BaseModel):
     files: int
-    pages: int
+    source_documents: int
     chunks: int
 
 

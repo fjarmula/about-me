@@ -8,19 +8,6 @@ from qdrant_client import QdrantClient, models
 
 from app.core import config
 
-_META_QUESTIONS = {
-    "hello",
-    "hey",
-    "hi",
-    "how are you",
-    "thank you",
-    "thanks",
-    "who are you",
-    "what are you",
-    "what is your name",
-    "introduce yourself",
-}
-
 
 def project_path(path: str) -> Path:
     candidate = Path(path)
@@ -89,13 +76,9 @@ def replace_documents(documents: list[Document], ids: list[str]) -> None:
 def retrieve_context(query: str) -> list[Document]:
     if not is_vector_db_configured():
         return []
-    if query.strip().lower().rstrip("?.!") in _META_QUESTIONS:
-        return []
 
     client = get_qdrant_client()
     collection = config.VECTOR_DB_COLLECTION
     if not client.collection_exists(collection):
-        return []
-    if client.count(collection_name=collection).count == 0:
         return []
     return get_vector_store().similarity_search(query, k=config.RAG_RESULTS)
