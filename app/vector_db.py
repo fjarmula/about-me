@@ -1,5 +1,10 @@
+import logging
+import math
+import re
+import time
 from functools import lru_cache
 from pathlib import Path
+from typing import Sequence
 
 from langchain_core.documents import Document
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
@@ -8,6 +13,10 @@ from qdrant_client import QdrantClient, models
 
 from app.core import config
 from app.custom_types import RetrievalMode
+
+logger = logging.getLogger(__name__)
+_EMBEDDING_BATCH_SIZE = 90
+_EMBEDDING_MAX_ATTEMPTS = 3
 
 
 def project_path(path: str) -> Path:
@@ -57,21 +66,82 @@ def get_vector_store() -> QdrantVectorStore:
     )
 
 
+def retry_delay(error: Exception) -> int | None:
+    message = str(error)
+    if "RESOURCE_EXHAUSTED" not in message:
+        return None
+
+    match = re.search(
+        r"retry(?:Delay)?[^0-9]*([0-9]+(?:\.[0-9]+)?)(?:s\b|\s*seconds?)",
+        message,
+        re.I,
+    )
+    return math.ceil(float(match.group(1))) + 1 if match else 60
+
+
+def embed_documents(documents: Sequence[Document]) -> list[list[float]]:
+    embeddings = get_embeddings()
+    vectors: list[list[float]] = []
+
+    for start in range(0, len(documents), _EMBEDDING_BATCH_SIZE):
+        batch = documents[start : start + _EMBEDDING_BATCH_SIZE]
+        for attempt in range(1, _EMBEDDING_MAX_ATTEMPTS + 1):
+            try:
+                vectors.extend(
+                    embeddings.embed_documents(
+                        [document.page_content for document in batch],
+                        batch_size=len(batch),
+                    )
+                )
+                break
+            except Exception as exc:
+                delay = retry_delay(exc)
+                if delay is None or attempt == _EMBEDDING_MAX_ATTEMPTS:
+                    raise
+                logger.warning(
+                    "Embedding quota reached; retrying batch in %s seconds",
+                    delay,
+                )
+                time.sleep(delay)
+
+    return vectors
+
+
 def replace_documents(documents: list[Document], ids: list[str]) -> None:
+    if not documents:
+        raise ValueError("At least one document is required for ingestion.")
+
+    vectors = embed_documents(documents)
+    if len(vectors) != len(documents) or len(ids) != len(documents):
+        raise ValueError("Every document must have one vector and one ID.")
+
     client = get_qdrant_client()
     collection = config.VECTOR_DB_COLLECTION
     if client.collection_exists(collection):
         client.delete_collection(collection)
 
-    vector_size = len(get_embeddings().embed_query("vector size"))
     client.create_collection(
         collection_name=collection,
         vectors_config=models.VectorParams(
-            size=vector_size,
+            size=len(vectors[0]),
             distance=models.Distance.COSINE,
         ),
     )
-    get_vector_store().add_documents(documents, ids=ids)
+    client.upload_points(
+        collection_name=collection,
+        points=(
+            models.PointStruct(
+                id=document_id,
+                vector=vector,
+                payload={
+                    "page_content": document.page_content,
+                    "metadata": document.metadata,
+                },
+            )
+            for document_id, document, vector in zip(ids, documents, vectors)
+        ),
+        wait=True,
+    )
 
 
 def retrieve_context(
