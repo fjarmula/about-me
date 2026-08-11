@@ -1,4 +1,5 @@
 import logging
+import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncIterator
@@ -8,12 +9,8 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from app.agent import AgentConfigurationError, run_agent
 from app.core.config import settings
 from app.custom_types import ChatRequest, ChatResponse
-from app.github_mcp import is_github_configured
-from app.markdown_renderer import render_markdown
-from app.vector_db import close_vector_db, is_vector_db_configured
 
 logger = logging.getLogger(__name__)
 
@@ -21,7 +18,9 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
-    close_vector_db()
+    vector_db = sys.modules.get("app.vector_db")
+    if vector_db:
+        vector_db.close_vector_db()
 
 
 app = FastAPI(
@@ -43,8 +42,10 @@ def read_root(request: Request):
         "index.html",
         {
             "chat_enabled": bool(settings.GEMINI_API_KEY),
-            "documents_enabled": is_vector_db_configured(),
-            "github_enabled": is_github_configured(),
+            "documents_enabled": bool(settings.QDRANT_URL) or not settings.VERCEL,
+            "github_enabled": bool(
+                settings.GITHUB_PERSONAL_ACCESS_TOKEN and settings.GITHUB_USERNAME
+            ),
             "app_version": settings.VERSION,
         },
     )
@@ -52,6 +53,9 @@ def read_root(request: Request):
 
 @app.post("/chat", response_model=ChatResponse)
 async def chat(payload: ChatRequest) -> ChatResponse:
+    from app.agent import AgentConfigurationError, run_agent
+    from app.markdown_renderer import render_markdown
+
     try:
         result = await run_agent(payload.message, payload.history)
     except AgentConfigurationError as exc:
