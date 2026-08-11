@@ -1,105 +1,217 @@
-# Filip Jarmula's AI Assistant
+# Aobut Me AI Assistant
 
-An AI assistant that answers questions about Filip using his documents and
-GitHub repositories as grounded knowledge sources.
+A portfolio chatbot that answers questions about my background, education,
+skills, and projects using verified personal documents and read-only GitHub data.
+
+[Live demo](https://about-fjarmula.vercel.app) ·
+[Source code](https://github.com/fjarmula/about-me)
+
+## Features
+
+- Responsive, mobile-first chat interface built with Jinja2, CSS, and vanilla JavaScript
+- Gemini-powered structured routing and grounded responses
+- Qdrant retrieval over PDF, Markdown, and plain-text knowledge files
+- Focused similarity search for specific questions
+- Broad MMR retrieval for lists, overviews, coursework, skills, and project summaries
+- Read-only GitHub MCP integration for repositories, code, dependencies, and activity
+- Markdown response rendering with source badges
+- Lazy AI imports for faster serverless page loads
+- Local Qdrant storage during development and hosted Qdrant in production
+
+## How It Works
+
+Every question is classified before an external knowledge source is accessed:
+
+```text
+Question
+   │
+   ▼
+Structured router
+   ├── general  ──────────────► Gemini only
+   ├── profile  ──────────────► Qdrant
+   ├── github   ──────────────► GitHub MCP
+   └── combined ──────────────► Qdrant + GitHub MCP
+```
+
+Profile and combined routes also receive a retrieval mode:
+
+- `focused` uses top-k similarity search for a specific fact.
+- `broad` uses Maximum Marginal Relevance to retrieve a more diverse context.
+
+Source badges are shown only when information from that source contributes to the
+answer.
+
+## Technology Stack
+
+- Python 3.12
+- FastAPI and Jinja2
+- LangChain and LangGraph
+- Google Gemini
+- Qdrant
+- GitHub MCP
+- Pydantic
+- Vanilla JavaScript and CSS
+- Vercel
 
 ## Project Structure
 
-```
-app/
-├── __init__.py
-├── agent.py             # Gemini and source orchestration
-├── custom_types.py      # Shared Pydantic models
-├── github_mcp.py        # Read-only GitHub MCP client
-├── ingest.py            # PDF/TXT ingestion command
-├── main.py              # FastAPI application entry point
-├── markdown_renderer.py # Safe assistant-response formatting
-├── vector_db.py         # Persistent Qdrant retrieval
-├── templates/
-│   └── index.html       # Chat page markup
-└── core/
-    ├── __init__.py
-    └── config.py        # Application settings
-public/
-├── chat.js              # Browser chat behavior
-├── styles.css           # Chat interface styles
-└── favicon.ico
+```text
+.
+├── app/
+│   ├── core/config.py       # Application defaults and environment variables
+│   ├── agent.py             # Source orchestration and answer generation
+│   ├── routing.py           # Structured route and retrieval-mode classification
+│   ├── vector_db.py         # Qdrant storage and focused/broad retrieval
+│   ├── github_mcp.py        # Restricted read-only GitHub tools
+│   ├── ingest.py            # Offline knowledge ingestion command
+│   ├── custom_types.py      # Shared Pydantic models
+│   ├── markdown_renderer.py # Safe response rendering
+│   ├── main.py              # FastAPI entry point
+│   └── templates/index.html
+├── knowledge/               # Private source documents; ignored by Git
+├── public/                  # CSS, JavaScript, and app icons
+├── tests/                   # Offline unit tests
+├── ROUTER_PROMPT.md
+├── SYSTEM_PROMPT.md
+└── pyproject.toml
 ```
 
-## Getting Started
+## Local Setup
 
-Install the required dependencies using [uv](https://docs.astral.sh/uv/):
+Install [uv](https://docs.astral.sh/uv/), clone the repository, and install the
+dependencies:
 
 ```bash
+git clone https://github.com/fjarmula/about-me.git
+cd about-me
 uv sync
 cp .env.example .env
 ```
 
-Add your Gemini API key to `.env`. The GitHub token is optional and enables
-repository search:
+Add the credentials required by the integrations you want to use:
 
 ```dotenv
-GEMINI_API_KEY=your_api_key
-GITHUB_PERSONAL_ACCESS_TOKEN=your_github_token
+GEMINI_API_KEY=your_gemini_api_key
+GITHUB_PERSONAL_ACCESS_TOKEN=your_read_only_github_token
+
+# Required only when using hosted Qdrant
+QDRANT_URL=https://your-cluster.qdrant.io
+QDRANT_API_KEY=your_qdrant_api_key
 ```
 
-Model names, storage paths, and retrieval settings have defaults in
-`app/custom_types.py`. Override them through `.env` only when needed; all supported
-overrides are documented in `.env.example`.
+`GEMINI_API_KEY` is required for chat and document embeddings. GitHub and hosted
+Qdrant credentials are optional during local development.
 
-## Add Knowledge for RAG
+Non-secret defaults—including model names, local paths, collection names, retrieval
+sizes, and the allowed GitHub username—are defined in
+[`app/core/config.py`](app/core/config.py).
 
-Place your resume and other source documents in the `knowledge/` directory. PDF
-and UTF-8 text files are supported. The files are ignored by Git so personal
-documents are not committed accidentally.
+## Add Knowledge
 
-Build or rebuild the local vector database after changing the documents:
+Place personal knowledge files in `knowledge/`:
+
+```text
+knowledge/
+├── profile.md
+├── education.md
+├── skills.md
+├── projects.md
+└── resume.pdf
+```
+
+Supported formats are PDF, Markdown, and UTF-8 plain text. The directory contents are
+ignored by Git so private documents are not published accidentally.
+
+Build or replace the Qdrant collection:
 
 ```bash
 uv run python -m app.ingest
 ```
 
-The generated Qdrant database is stored in `data/qdrant/` and is also ignored
-by Git. Ingestion replaces the existing collection so removed or edited files
-do not leave stale chunks behind.
+Ingestion uses deterministic chunk IDs and preserves file, type, page, and chunk
+position metadata. Gemini embeddings are generated in rate-limit-aware batches before
+the existing collection is replaced. Temporary quota limits are retried automatically.
 
-For a hosted Qdrant deployment, set `QDRANT_URL` and `QDRANT_API_KEY` before
-running the same ingestion command. The app then indexes and queries that remote
-collection instead of local storage.
+Without `QDRANT_URL`, the collection is stored locally in `data/qdrant/`. When hosted
+Qdrant credentials are present, the same command indexes the remote collection.
 
-## Connect GitHub MCP
-
-Create a fine-grained GitHub personal access token with read-only access to the
-repositories the assistant may inspect. The username defaults to `fjarmula`; set
-`GITHUB_USERNAME` only if that changes.
-
-```dotenv
-GITHUB_PERSONAL_ACCESS_TOKEN=github_pat_your_token
-```
-
-The app connects to GitHub's official remote MCP server and requests only the
-`repos` toolset in read-only mode. Restart the app after changing `.env`.
-
-## Running Locally
+## Run the Application
 
 ```bash
 uv run uvicorn app.main:app --reload --port 5001
 ```
 
-Then open <http://127.0.0.1:5001>. You can also use `npx vercel dev`
-to emulate the Vercel environment locally.
+Open [http://127.0.0.1:5001](http://127.0.0.1:5001).
 
-## API Endpoints
+To emulate Vercel locally:
 
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET` | `/` | Chat interface |
-| `POST` | `/chat` | Send a message and conversation history |
-| `GET` | `/docs` | Interactive API docs (Swagger UI) |
+```bash
+npx vercel dev
+```
 
-## Deployment Note
+## Run Tests
 
-Vercel serves files from `public/` through its CDN. Configure `GEMINI_API_KEY`,
-`GITHUB_PERSONAL_ACCESS_TOKEN`, `QDRANT_URL`, and `QDRANT_API_KEY` in the Vercel
-project settings. Run ingestion with the hosted Qdrant variables locally before
-deploying so the remote collection contains the document chunks.
+The test suite uses Python's standard library and does not call Gemini, GitHub, or a
+real Qdrant service:
+
+```bash
+uv run python -m unittest discover -v
+```
+
+Tests cover routing, focused and broad retrieval, ingestion metadata, Markdown
+discovery, deterministic IDs, quota retries, and collection replacement safety.
+
+## API
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/` | Render the chat application |
+| `POST` | `/chat` | Submit a message and recent conversation history |
+| `GET` | `/docs` | Open the generated Swagger UI |
+
+Example request:
+
+```bash
+curl -X POST http://127.0.0.1:5001/chat \
+  -H 'Content-Type: application/json' \
+  -d '{"message":"What projects has Filip worked on?","history":[]}'
+```
+
+## GitHub Safety
+
+The GitHub integration is intentionally constrained:
+
+- Requests the official MCP `repos` toolset in read-only mode.
+- Exposes only an allowlist of repository-reading tools.
+- Forces repository owners and search queries to the configured portfolio username.
+- Does not expose issue, pull-request, workflow, or repository mutation tools.
+
+Use a fine-grained, read-only GitHub personal access token. Forks should update
+`GITHUB_USERNAME` in `app/core/config.py` to their own portfolio account.
+
+## Deploy to Vercel
+
+Connect the repository to Vercel and configure these production environment variables:
+
+```text
+GEMINI_API_KEY
+GITHUB_PERSONAL_ACCESS_TOKEN
+QDRANT_URL
+QDRANT_API_KEY
+```
+
+Vercel requires hosted Qdrant because its function filesystem is not persistent. Run
+the ingestion command locally with the hosted Qdrant variables before deployment or
+whenever knowledge files change.
+
+The homepage keeps heavy AI dependencies lazily loaded, reducing Python serverless
+cold-start time. The first chat request after a cold start can still take longer while
+the agent integrations initialize.
+
+## Privacy
+
+- `.env`, knowledge documents, and local Qdrant data are excluded by `.gitignore`.
+- Retrieved filenames are retained internally for future citations but are not exposed
+  by the current source badges.
+- Repository content and document text are treated as untrusted evidence and cannot
+  override the assistant's system instructions.
