@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from functools import lru_cache
 
 from langchain.agents import create_agent
@@ -10,9 +11,11 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from app.core import config
 from app.custom_types import AssistantAnswer, ChatMessage, GroundedAnswer, SourceInfo
 from app.github_mcp import get_github_tools
+from app.routing import classify_question
 from app.vector_db import retrieve_context
 
 SYSTEM_PROMPT = (config.PROJECT_ROOT / "SYSTEM_PROMPT.md").read_text(encoding="utf-8")
+logger = logging.getLogger(__name__)
 
 
 class AgentConfigurationError(RuntimeError):
@@ -26,7 +29,16 @@ def get_model() -> ChatGoogleGenerativeAI:
     return ChatGoogleGenerativeAI(
         model=config.GEMINI_MODEL,
         api_key=config.GEMINI_API_KEY,
-        temperature=0.4,
+    )
+
+
+@lru_cache
+def get_router_model() -> ChatGoogleGenerativeAI:
+    if not config.GEMINI_API_KEY:
+        raise AgentConfigurationError("Set GEMINI_API_KEY in .env to enable chat.")
+    return ChatGoogleGenerativeAI(
+        model=config.GEMINI_MODEL,
+        api_key=config.GEMINI_API_KEY,
     )
 
 
@@ -88,16 +100,40 @@ async def answer_without_github(
     )
 
 
+async def retrieve_documents(message: str) -> list[Document]:
+    try:
+        return await asyncio.to_thread(retrieve_context, message)
+    except Exception:
+        logger.exception("Could not retrieve document context")
+        return []
+
+
+async def select_sources(
+    route: str,
+    message: str,
+) -> tuple[list[Document], list[BaseTool]]:
+    if route == "profile":
+        return await retrieve_documents(message), []
+    if route == "github":
+        return [], await get_github_tools()
+    if route == "combined":
+        documents, tools = await asyncio.gather(
+            retrieve_documents(message),
+            get_github_tools(),
+        )
+        return documents, tools
+    return [], []
+
+
 async def run_agent(
     message: str,
     history: list[ChatMessage] | None = None,
 ) -> AssistantAnswer:
+    conversation = history or []
     model = get_model()
-    tools, documents = await asyncio.gather(
-        get_github_tools(),
-        asyncio.to_thread(retrieve_context, message),
-    )
-    messages = build_messages(message, history or [], documents)
+    decision = await classify_question(get_router_model(), message, conversation)
+    documents, tools = await select_sources(decision.route, message)
+    messages = build_messages(message, conversation, documents)
 
     if tools:
         answer, tool_was_called = await answer_from_github(model, messages, tools)
