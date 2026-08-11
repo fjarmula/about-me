@@ -6,7 +6,7 @@ from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pypdf import PdfReader
 
-from app.core.config import settings
+from app.core import config
 from app.custom_types import IngestionResult
 from app.vector_db import close_vector_db, project_path, replace_documents
 
@@ -67,7 +67,7 @@ def document_id(document: Document) -> str:
 
 
 def ingest_documents(source_dir: Path | None = None) -> IngestionResult:
-    source_root = (source_dir or project_path(settings.KNOWLEDGE_DIR)).resolve()
+    source_root = (source_dir or project_path(config.KNOWLEDGE_DIR)).resolve()
     source_root.mkdir(parents=True, exist_ok=True)
     paths = find_documents(source_root)
     if not paths:

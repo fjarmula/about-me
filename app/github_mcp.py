@@ -4,7 +4,7 @@ import logging
 from langchain_core.tools import BaseTool
 from langchain_mcp_adapters.client import MultiServerMCPClient
 
-from app.core.config import settings
+from app.core import config
 
 logger = logging.getLogger(__name__)
 _cached_tools: list[BaseTool] | None = None
@@ -12,7 +12,7 @@ _cache_lock = asyncio.Lock()
 
 
 def is_github_configured() -> bool:
-    return bool(settings.GITHUB_PERSONAL_ACCESS_TOKEN and settings.GITHUB_USERNAME)
+    return bool(config.GITHUB_PERSONAL_ACCESS_TOKEN and config.GITHUB_USERNAME)
 
 
 def create_github_client() -> MultiServerMCPClient:
@@ -20,9 +20,9 @@ def create_github_client() -> MultiServerMCPClient:
         {
             "github": {
                 "transport": "streamable_http",
-                "url": settings.GITHUB_MCP_URL,
+                "url": config.GITHUB_MCP_URL,
                 "headers": {
-                    "Authorization": f"Bearer {settings.GITHUB_PERSONAL_ACCESS_TOKEN}",
+                    "Authorization": f"Bearer {config.GITHUB_PERSONAL_ACCESS_TOKEN}",
                     "X-MCP-Toolsets": "repos",
                     "X-MCP-Readonly": "true",
                 },

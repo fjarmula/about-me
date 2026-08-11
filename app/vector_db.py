@@ -6,7 +6,7 @@ from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient, models
 
-from app.core.config import PROJECT_ROOT, settings
+from app.core import config
 
 _META_QUESTIONS = {
     "hello",
@@ -24,33 +24,33 @@ _META_QUESTIONS = {
 
 def project_path(path: str) -> Path:
     candidate = Path(path)
-    return candidate if candidate.is_absolute() else PROJECT_ROOT / candidate
+    return candidate if candidate.is_absolute() else config.PROJECT_ROOT / candidate
 
 
 def is_vector_db_configured() -> bool:
-    return bool(settings.QDRANT_URL) or not settings.VERCEL
+    return bool(config.QDRANT_URL) or not config.VERCEL
 
 
 @lru_cache
 def get_embeddings() -> GoogleGenerativeAIEmbeddings:
-    if not settings.GEMINI_API_KEY:
+    if not config.GEMINI_API_KEY:
         raise RuntimeError("Set GEMINI_API_KEY before using the vector database.")
 
     return GoogleGenerativeAIEmbeddings(
-        model=settings.GEMINI_EMBEDDING_MODEL,
-        api_key=settings.GEMINI_API_KEY,
+        model=config.GEMINI_EMBEDDING_MODEL,
+        api_key=config.GEMINI_API_KEY,
     )
 
 
 @lru_cache
 def get_qdrant_client() -> QdrantClient:
-    if settings.QDRANT_URL:
+    if config.QDRANT_URL:
         return QdrantClient(
-            url=settings.QDRANT_URL,
-            api_key=settings.QDRANT_API_KEY,
+            url=config.QDRANT_URL,
+            api_key=config.QDRANT_API_KEY,
         )
 
-    path = project_path(settings.VECTOR_DB_DIR)
+    path = project_path(config.VECTOR_DB_DIR)
     path.mkdir(parents=True, exist_ok=True)
     return QdrantClient(path=str(path))
 
@@ -64,14 +64,14 @@ def close_vector_db() -> None:
 def get_vector_store() -> QdrantVectorStore:
     return QdrantVectorStore(
         client=get_qdrant_client(),
-        collection_name=settings.VECTOR_DB_COLLECTION,
+        collection_name=config.VECTOR_DB_COLLECTION,
         embedding=get_embeddings(),
     )
 
 
 def replace_documents(documents: list[Document], ids: list[str]) -> None:
     client = get_qdrant_client()
-    collection = settings.VECTOR_DB_COLLECTION
+    collection = config.VECTOR_DB_COLLECTION
     if client.collection_exists(collection):
         client.delete_collection(collection)
 
@@ -93,9 +93,9 @@ def retrieve_context(query: str) -> list[Document]:
         return []
 
     client = get_qdrant_client()
-    collection = settings.VECTOR_DB_COLLECTION
+    collection = config.VECTOR_DB_COLLECTION
     if not client.collection_exists(collection):
         return []
     if client.count(collection_name=collection).count == 0:
         return []
-    return get_vector_store().similarity_search(query, k=settings.RAG_RESULTS)
+    return get_vector_store().similarity_search(query, k=config.RAG_RESULTS)

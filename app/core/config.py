@@ -1,17 +1,27 @@
-from functools import lru_cache
+import os
 from pathlib import Path
-
 from dotenv import load_dotenv
-
-from app.custom_types import Settings
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(PROJECT_ROOT / ".env")
 
+PROJECT_NAME = "Filip Jarmula's AI Assistant"
+VERSION = "0.6.6"
 
-@lru_cache
-def get_settings() -> Settings:
-    return Settings()
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+GEMINI_EMBEDDING_MODEL = "models/gemini-embedding-001"
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
+KNOWLEDGE_DIR = "knowledge"
+VECTOR_DB_DIR = "data/qdrant"
+VECTOR_DB_COLLECTION = "about_me_documents"
+RAG_RESULTS = 4
 
-settings = get_settings()
+QDRANT_URL = os.getenv("QDRANT_URL")
+QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
+
+GITHUB_MCP_URL = "https://api.githubcopilot.com/mcp/"
+GITHUB_USERNAME = "fjarmula"
+GITHUB_PERSONAL_ACCESS_TOKEN = os.getenv("GITHUB_PERSONAL_ACCESS_TOKEN")
+
+VERCEL = os.getenv("VERCEL") == "1"

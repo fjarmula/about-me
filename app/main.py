@@ -9,7 +9,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from app.core.config import settings
+from app.core import config
 from app.custom_types import ChatRequest, ChatResponse
 
 logger = logging.getLogger(__name__)
@@ -24,9 +24,9 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(
-    title=settings.PROJECT_NAME,
-    description=settings.PROJECT_NAME,
-    version=settings.VERSION,
+    title=config.PROJECT_NAME,
+    description=config.PROJECT_NAME,
+    version=config.VERSION,
     lifespan=lifespan,
 )
 
@@ -41,12 +41,12 @@ def read_root(request: Request):
         request,
         "index.html",
         {
-            "chat_enabled": bool(settings.GEMINI_API_KEY),
-            "documents_enabled": bool(settings.QDRANT_URL) or not settings.VERCEL,
+            "chat_enabled": bool(config.GEMINI_API_KEY),
+            "documents_enabled": bool(config.QDRANT_URL) or not config.VERCEL,
             "github_enabled": bool(
-                settings.GITHUB_PERSONAL_ACCESS_TOKEN and settings.GITHUB_USERNAME
+                config.GITHUB_PERSONAL_ACCESS_TOKEN and config.GITHUB_USERNAME
             ),
-            "app_version": settings.VERSION,
+            "app_version": config.VERSION,
         },
     )
 

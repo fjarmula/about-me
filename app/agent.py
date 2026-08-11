@@ -7,7 +7,7 @@ from langchain_core.messages import SystemMessage
 from langchain_core.tools import BaseTool
 from langchain_google_genai import ChatGoogleGenerativeAI
 
-from app.core.config import settings
+from app.core import config
 from app.custom_types import AssistantAnswer, ChatMessage, GroundedAnswer, SourceInfo
 from app.github_mcp import get_github_tools
 from app.vector_db import retrieve_context
@@ -40,11 +40,11 @@ class AgentConfigurationError(RuntimeError):
 
 @lru_cache
 def get_model() -> ChatGoogleGenerativeAI:
-    if not settings.GEMINI_API_KEY:
+    if not config.GEMINI_API_KEY:
         raise AgentConfigurationError("Set GEMINI_API_KEY in .env to enable chat.")
     return ChatGoogleGenerativeAI(
-        model=settings.GEMINI_MODEL,
-        api_key=settings.GEMINI_API_KEY,
+        model=config.GEMINI_MODEL,
+        api_key=config.GEMINI_API_KEY,
         temperature=0.4,
     )
 
@@ -76,7 +76,7 @@ def build_messages(
 
 
 def get_system_prompt() -> str:
-    username = settings.GITHUB_USERNAME or "Filip's GitHub account"
+    username = config.GITHUB_USERNAME
     return SYSTEM_PROMPT.format(github_username=username)
 
 
