@@ -12,6 +12,10 @@ class ChatRequest(BaseModel):
     history: list[ChatMessage] = Field(default_factory=list, max_length=20)
 
 
+class RouteDecision(BaseModel):
+    route: Literal["general", "profile", "github", "combined"]
+
+
 class SourceInfo(BaseModel):
     kind: Literal["documents", "github"]
     label: str
