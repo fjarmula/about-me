@@ -8,7 +8,7 @@ skills, and projects using verified personal documents and read-only GitHub data
 
 ## Features
 
-- Responsive, mobile-first chat interface built with Jinja2, CSS, and vanilla JavaScript
+- Responsive chat interface built with Jinja2, CSS, and vanilla JavaScript
 - Gemini-powered structured routing and grounded responses
 - Qdrant retrieval over PDF, Markdown, and plain-text knowledge files
 - Focused similarity search for specific questions
