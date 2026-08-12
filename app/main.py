@@ -15,6 +15,10 @@ from app.custom_types import ChatRequest, ChatResponse
 logger = logging.getLogger(__name__)
 
 
+def is_quota_error(error: Exception) -> bool:
+    return "RESOURCE_EXHAUSTED" in str(error)
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
@@ -61,6 +65,15 @@ async def chat(payload: ChatRequest) -> ChatResponse:
     except AgentConfigurationError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
+        if is_quota_error(exc):
+            logger.warning("Chat provider quota exhausted")
+            raise HTTPException(
+                status_code=429,
+                detail=(
+                    "The assistant has reached its current usage limit. "
+                    "Please try again later."
+                ),
+            ) from exc
         logger.exception("Chat provider request failed")
         raise HTTPException(
             status_code=502,

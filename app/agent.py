@@ -36,6 +36,7 @@ def get_model() -> ChatGoogleGenerativeAI:
     return ChatGoogleGenerativeAI(
         model=config.GEMINI_MODEL,
         api_key=config.GEMINI_API_KEY,
+        max_retries=1,
     )
 
 
@@ -46,6 +47,7 @@ def get_router_model() -> ChatGoogleGenerativeAI:
     return ChatGoogleGenerativeAI(
         model=config.GEMINI_ROUTER_MODEL,
         api_key=config.GEMINI_API_KEY,
+        max_retries=1,
     )
 
 
