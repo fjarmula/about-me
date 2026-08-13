@@ -56,3 +56,7 @@ class GroundedAnswer(BaseModel):
             "to the answer."
         )
     )
+
+
+class AgentConfigurationError(RuntimeError):
+    """Raised when the language model is not configured."""

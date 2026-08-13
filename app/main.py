@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from app.core import config
-from app.custom_types import ChatRequest, ChatResponse
+from app.custom_types import ChatRequest, ChatResponse, AgentConfigurationError
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +57,7 @@ def read_root(request: Request):
 
 @app.post("/chat", response_model=ChatResponse)
 async def chat(payload: ChatRequest) -> ChatResponse:
-    from app.agent import AgentConfigurationError, run_agent
+    from app.agent import run_agent
     from app.markdown_renderer import render_markdown
 
     try:

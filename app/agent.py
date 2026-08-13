@@ -15,7 +15,7 @@ from app.custom_types import (
     GroundedAnswer,
     RetrievalMode,
     RouteDecision,
-    SourceInfo,
+    SourceInfo, AgentConfigurationError,
 )
 from app.github_mcp import get_github_tools
 from app.routing import classify_question
@@ -25,10 +25,6 @@ SYSTEM_PROMPT = (config.PROJECT_ROOT / "prompts" / "SYSTEM_PROMPT.md").read_text
     encoding="utf-8"
 )
 logger = logging.getLogger(__name__)
-
-
-class AgentConfigurationError(RuntimeError):
-    """Raised when the language model is not configured."""
 
 
 @lru_cache
