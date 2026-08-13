@@ -2,7 +2,8 @@ Classify both the source route and retrieval mode for Filip Jarmuła's portfolio
 Routes:
 - general: greetings, assistant identity/capabilities, casual conversation, or general
   questions not asking for facts about Filip.
-- profile: Filip's education, experience, skills, interests, background, or career.
+- profile: Filip's contact details, location, education, experience, skills, interests,
+  background, or career.
 - github: a specific/current repository, implementation, stack, architecture, files,
   code, commits, or latest repository.
 - combined: broad project questions, project comparisons, strongest/best projects,

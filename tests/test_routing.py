@@ -10,6 +10,7 @@ class FakeStructuredRouter:
     async def ainvoke(self, messages):
         question = messages[-1].content
         decisions = {
+            "How can I contact Filip?": RouteDecision(route="profile"),
             "Where does Filip study?": RouteDecision(route="profile"),
             "What physics courses has Filip had?": RouteDecision(
                 route="profile", retrieval_mode="broad"
@@ -34,6 +35,7 @@ class FakeModel:
 class RoutingTests(unittest.IsolatedAsyncioTestCase):
     async def test_router_returns_route_and_retrieval_mode(self) -> None:
         cases = {
+            "How can I contact Filip?": ("profile", "focused"),
             "Where does Filip study?": ("profile", "focused"),
             "What physics courses has Filip had?": ("profile", "broad"),
             "What technologies does Filip know?": ("profile", "broad"),
