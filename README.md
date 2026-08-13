@@ -71,8 +71,9 @@ answer.
 ├── knowledge/               # Private source documents; ignored by Git
 ├── public/                  # CSS, JavaScript, and app icons
 ├── tests/                   # Offline unit tests
-├── ROUTER_PROMPT.md
-├── SYSTEM_PROMPT.md
+├── prompts/
+│   ├── ROUTER_PROMPT.md
+│   └── SYSTEM_PROMPT.md
 └── pyproject.toml
 ```
 

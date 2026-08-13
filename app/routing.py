@@ -3,7 +3,9 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from app.custom_types import ChatMessage, RouteDecision
 from app.core import config
 
-ROUTER_PROMPT = (config.PROJECT_ROOT / "ROUTER_PROMPT.md").read_text(encoding="utf-8")
+ROUTER_PROMPT = (config.PROJECT_ROOT / "prompts" / "ROUTER_PROMPT.md").read_text(
+    encoding="utf-8"
+)
 
 
 def recent_context(history: list[ChatMessage]) -> str:

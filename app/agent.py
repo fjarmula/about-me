@@ -21,7 +21,9 @@ from app.github_mcp import get_github_tools
 from app.routing import classify_question
 from app.vector_db import retrieve_context
 
-SYSTEM_PROMPT = (config.PROJECT_ROOT / "SYSTEM_PROMPT.md").read_text(encoding="utf-8")
+SYSTEM_PROMPT = (config.PROJECT_ROOT / "prompts" / "SYSTEM_PROMPT.md").read_text(
+    encoding="utf-8"
+)
 logger = logging.getLogger(__name__)
 
 
