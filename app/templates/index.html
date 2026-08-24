@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Ask Filip Jarmula's AI assistant about his experience, skills, and projects.">
-  <meta name="theme-color" content="#07080c">
+  <meta name="theme-color" content="#f3f3ef">
   <title>Filip Jarmula's AI Assistant</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v={{ app_version }}">
   <link rel="alternate icon" href="/favicon.ico">
@@ -17,42 +17,42 @@
       <a class="brand" href="/">
         <span class="mark">FJ</span>
         <span>
-          <b>Filip's AI</b>
-          <small>Portfolio intelligence</small>
+          <b>Filip Jarmuła</b>
+          <small>Software engineer portfolio</small>
         </span>
       </a>
 
       <div class="rail-intro">
-        <span class="eyebrow">DIGITAL REPRESENTATIVE</span>
-        <h1>Ask better questions.<br><em>Meet Filip.</em></h1>
-        <p>Explore his experience, craft, and projects through verified knowledge sources.</p>
+        <p class="intro-label">A conversational portfolio</p>
+        <h1>Learn more about<br><em>Filip's work.</em></h1>
+        <p>Ask about his experience, technical interests, education, or the projects he has been building.</p>
       </div>
 
       <div class="knowledge-panel">
-        <p>KNOWLEDGE LAYERS</p>
+        <p>What you can explore</p>
         <div class="knowledge-card {{ 'active' if documents_enabled else '' }}">
-          <span class="source-icon">D</span>
+          <span class="source-icon">CV</span>
           <span>
-            <b>Career knowledge</b>
-            <small>Experience · skills · education</small>
+            <b>Background & experience</b>
+            <small>Education, skills and career interests</small>
           </span>
-          <i>{{ 'LIVE' if documents_enabled else 'OFF' }}</i>
+          <i aria-label="{{ 'Available' if documents_enabled else 'Unavailable' }}"></i>
         </div>
         <div class="knowledge-card {{ 'active' if github_enabled else '' }}">
-          <span class="source-icon">G</span>
+          <span class="source-icon">GH</span>
           <span>
-            <b>GitHub intelligence</b>
-            <small>Repositories · code · activity</small>
+            <b>Projects on GitHub</b>
+            <small>Repositories, code and recent work</small>
           </span>
-          <i>{{ 'LIVE' if github_enabled else 'OFF' }}</i>
+          <i aria-label="{{ 'Available' if github_enabled else 'Unavailable' }}"></i>
         </div>
       </div>
 
       <div class="rail-footer">
         <span class="online-dot"></span>
         <span>
-          <b>{{ 'Assistant online' if chat_enabled else 'Setup required' }}</b>
-          <small>Grounded in Filip's data</small>
+          <b>{{ 'Available to chat' if chat_enabled else 'Setup required' }}</b>
+          <small>Answers grounded in Filip's work</small>
         </span>
       </div>
     </aside>
@@ -60,22 +60,22 @@
     <section class="chat" aria-label="Chat with Filip's AI assistant">
       <header class="chat-header">
         <div>
-          <span>CONVERSATION</span>
-          <h2>Ask Filip's assistant</h2>
+          <h2>Conversation</h2>
+          <span>Ask anything about Filip's work and background</span>
         </div>
-        <div class="privacy-note">✦ Grounded answers</div>
+        <div class="privacy-note"><span></span> Portfolio assistant</div>
       </header>
 
       <div class="messages" id="messages" aria-live="polite">
         <div class="welcome" id="welcome">
           <div class="orb" aria-hidden="true"><span>FJ</span></div>
-          <span class="eyebrow">READY WHEN YOU ARE</span>
-          <h2>What are you curious about?</h2>
-          <p>Ask about Filip's background, technical decisions, or what he has been building lately.</p>
+          <p class="welcome-label">Welcome</p>
+          <h2>What would you like to know?</h2>
+          <p>Explore Filip's background, technical decisions, and the projects he has been working on.</p>
           <div class="suggestions" aria-label="Suggested questions">
-            <button type="button" data-question="What is Filip's professional background?"><span>01</span>Professional background</button>
-            <button type="button" data-question="What technologies does Filip work with?"><span>02</span>Technical toolkit</button>
-            <button type="button" data-question="What is Filip's latest GitHub project?"><span>03</span>Latest project</button>
+            <button type="button" data-question="What is Filip's professional background?"><span>About</span>Professional background</button>
+            <button type="button" data-question="What technologies does Filip work with?"><span>Skills</span>Technical toolkit</button>
+            <button type="button" data-question="What is Filip's latest GitHub project?"><span>Work</span>Latest project</button>
           </div>
         </div>
       </div>
@@ -88,7 +88,7 @@
         <div class="composer-meta">
           <span>↵ Send</span>
           <span>Shift + ↵ New line</span>
-          <span class="model-label">GEMINI · RAG · MCP</span>
+          <span class="model-label">Thoughtful answers from verified sources</span>
         </div>
       </div>
     </section>
