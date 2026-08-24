@@ -6,7 +6,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(PROJECT_ROOT / ".env")
 
 PROJECT_NAME = "Filip Jarmula's AI Assistant"
-VERSION = "0.6.6"
+VERSION = "0.6.8"
 
 GEMINI_MODEL = "gemini-3.5-flash"
 GEMINI_ROUTER_MODEL = "gemini-3.5-flash-lite"
