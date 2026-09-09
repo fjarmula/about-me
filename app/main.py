@@ -39,9 +39,6 @@ PUBLIC_DIR = APP_DIR.parent / "public"
 STATIC_DIR = PUBLIC_DIR / "static"
 templates = Jinja2Templates(directory=APP_DIR / "templates")
 
-app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
-
-
 @app.get("/", response_class=HTMLResponse)
 def read_root(request: Request):
     return templates.TemplateResponse(
@@ -90,6 +87,9 @@ async def chat(payload: ChatRequest) -> ChatResponse:
     )
 
 
-# Vercel serves public/ from its CDN. This fallback serves the same root URLs locally.
+# Vercel serves public/ from its CDN and excludes it from the function bundle.
+# These mounts provide the same URLs during local development.
+if STATIC_DIR.is_dir():
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 if PUBLIC_DIR.is_dir():
     app.mount("/", StaticFiles(directory=PUBLIC_DIR), name="public")
