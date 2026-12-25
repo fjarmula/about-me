@@ -354,6 +354,7 @@ body:not(.staged) #hint { display: none }
   #name { font-size: 44px }
   #caption h2 { font-size: 34px; margin-bottom: .3em }
   #caption .answer { min-height: 2.9em }
+  [data-now] .tag { top: -12px; font-size: 16px }
 }
 
 /* Low screens: the text ends just above the field, without touching it. */
@@ -367,7 +368,7 @@ body:not(.staged) #hint { display: none }
 }
 
 /* The steps lie too close together for dates; the caption has them. */
-@media (max-width: 500px) and (max-height: 700px) {
+@media (max-width: 359px), (max-width: 759px) and (max-height: 700px) and (max-aspect-ratio: 13/10) {
   .tag small { display: none }
 }
 
