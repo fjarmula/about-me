@@ -15,7 +15,7 @@ export class Timeline {
       time: Number(item.dataset.time),
       now: item.hasAttribute("data-now"),
       title: item.dataset.title,
-      text: item.querySelector(".detail").textContent.trim(),
+      text: item.querySelector(".unseen").textContent.trim(),
       date: item.dataset.date,
     }));
     this.reached = 0; // how many steps the scroll has passed
@@ -68,10 +68,12 @@ export class Timeline {
     this.left = narrow ? 0 : textEdge;
     this.y = height * (narrow ? 0.1 : 0.13);
     this.clearLeft = Math.max(width * 0.4, textEdge + 16);
-    this.clearBelow = height * 0.63;
+    const tiny = height < 600;
+    this.clearBelow = height * (tiny ? 0.57 : 0.63);
     if (narrow) {
-      this.scale = Math.min(height * 0.54, width);
-      this.x = width * 0.5;
+      this.scale = Math.min(height * (tiny ? 0.45 : 0.54), width);
+      // The longest names are on the right.
+      this.x = width * (width < 340 ? 0.41 : 0.5);
     } else {
       // The steps reach 0.3 to both sides; the rest is room for their names.
       this.scale = Math.min(height * 0.84, (width - this.clearLeft) / 0.75);
@@ -96,14 +98,12 @@ export class Timeline {
   }
 
   /** The scroll rests at each step before it moves on to the next. */
-  scrollTo(progress) {
+  scrollTo(progress, calm) {
     const count = this.steps.length;
     const position = clamp((progress - 0.38) / 0.57) * count;
     const whole = Math.floor(position);
-    this.reached = Math.min(
-      count,
-      whole + smooth(Math.min(1, (position - whole) / 0.55)),
-    );
+    const share = smooth(Math.min(1, (position - whole) / 0.55));
+    this.reached = Math.min(count, whole + (calm ? Math.round(share) : share));
     this.steps.forEach((step, index) => {
       const ahead = clamp(index + 1 - this.reached);
       const style = step.tag.style;
@@ -131,7 +131,7 @@ export class Timeline {
     if (arrival < 0) {
       // The cone never runs behind the text.
       if (this.narrow) {
-        if (out.y > this.clearBelow) out.x += 2 * this.width;
+        if (out.y > this.clearBelow) out.x += 2 * this.width * (x < 0 ? -1 : 1);
       } else if (out.x < this.clearLeft) {
         out.x = 2 * this.x - out.x;
       }

@@ -1,7 +1,7 @@
 // The dot engine: every dot is pulled towards its target and drawn with WebGL.
 // It knows nothing about portraits or timelines, and it stops drawing as soon
-// as nothing moves.
-import { ACCENT, COUNT, DARK, DARK_START, LIGHT, clamp, order } from "./random.js";
+// as nothing moves. Without WebGL it draws still pictures on a plain canvas.
+import { ACCENT, ACCENT_START, COUNT, DARK, DARK_START, LIGHT, clamp, order } from "./random.js";
 
 const VERTEX = `
 attribute vec2 position;
@@ -51,7 +51,11 @@ export class Dots {
   connect() {
     const gl = this.canvas.getContext("webgl", { alpha: true });
     this.gl = gl;
-    if (!gl) return;
+    if (!gl) {
+      this.flat = this.canvas.getContext("2d");
+      this.calm = true; // too slow for movement
+      return;
+    }
 
     const program = gl.createProgram();
     for (const [type, source] of [
@@ -126,6 +130,7 @@ export class Dots {
   }
 
   movePointer(x = AWAY, y = AWAY) {
+    if (this.calm) return;
     this.pointer = { x, y };
     this.wake();
   }
@@ -186,7 +191,8 @@ export class Dots {
 
   draw() {
     const { gl, uniforms } = this;
-    if (!gl || gl.isContextLost()) return;
+    if (!gl) return this.drawFlat();
+    if (gl.isContextLost()) return;
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(uniforms.size, this.width, this.height);
@@ -196,5 +202,22 @@ export class Dots {
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.position);
     gl.drawArrays(gl.POINTS, 0, COUNT);
+  }
+
+  drawFlat() {
+    const { flat, position, colours, scale } = this;
+    if (!flat) return;
+    const size = this.dotSize * scale;
+    flat.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    [0, ACCENT_START, DARK_START, COUNT].forEach((end, group, ends) => {
+      if (!group) return;
+      const colour = colours.subarray(group * 3 - 3, group * 3);
+      flat.fillStyle = `rgb(${Array.from(colour, (channel) => Math.round(channel * 255))})`;
+      for (let i = ends[group - 1]; i < end; i++) {
+        const x = position[2 * i] * scale - size / 2;
+        const y = position[2 * i + 1] * scale - size / 2;
+        flat.fillRect(x, y, size, size);
+      }
+    });
   }
 }

@@ -17,8 +17,10 @@ const CREAM = [251, 246, 234];
 const BROWN = [35, 18, 8];
 const FERN = [0, 78, 16];
 
+const TIMELINE_OPENS = 0.27; // the progress at which the names of the steps appear
 const HOLD_MS = 650; // how long a step stays readable while waiting
 const HURRY_MS = 280; // the same once the answer is on the page
+const SHORT = 520; // the height of a phone on its side, as in the stylesheet
 const STIR_MS = 1000; // how often waiting dots change places
 
 const LAYER_NOTES = {
@@ -27,7 +29,7 @@ const LAYER_NOTES = {
 };
 
 export class Stage {
-  constructor({ canvas, labels, events, tone, narrow, calm, textEdge }) {
+  constructor({ canvas, labels, events, tone, narrow, calm, textEdge, textTop, safeRight }) {
     this.labels = {
       root: labels,
       router: labels.querySelector('[data-layer="router"]'),
@@ -36,9 +38,11 @@ export class Stage {
     };
     this.events = events;
     this.narrow = narrow;
-    this.calm = calm;
     this.textEdge = textEdge;
+    this.textTop = textTop;
+    this.safeRight = safeRight;
     this.dots = new Dots(canvas, { calm });
+    this.calm = this.dots.calm;
     this.dots.beforeFrame = (seconds) => this.beforeFrame(seconds);
     this.shapes = new Shapes(tone);
     this.timeline = new Timeline(events);
@@ -60,7 +64,7 @@ export class Stage {
     this.dots.appear();
     new ResizeObserver(() => this.resize()).observe(canvas);
     // The names on the timeline have their real width only in their own font.
-    document.fonts?.ready.then(() => this.fitTimeline());
+    document.fonts?.ready.then(() => this.layOut());
   }
 
   /* ---------- layout ---------- */
@@ -71,25 +75,36 @@ export class Stage {
     if (!clientWidth || (clientWidth === dots.width && clientHeight === dots.height)) return;
     const narrow = this.narrow();
     const turned = clientWidth !== dots.width;
-    dots.resize(narrow ? 1.25 : 1.9);
     this.isNarrow = narrow;
-    const edge = this.textEdge();
-    this.edge = edge;
-    this.fitTimeline();
-    this.geometry = layerGeometry(clientWidth, clientHeight, narrow, edge);
+    this.isShort = clientHeight <= SHORT;
+    dots.resize(this.dotSize(clientHeight));
+    this.layOut();
+    // Dots glide when a keyboard opens, but a new width would only smear them.
+    if (turned) dots.settle();
+    dots.draw();
+  }
+
+  /** On a small screen the dots are smaller too, or they would fill the face. */
+  dotSize(height) {
+    if (this.isNarrow) return 1.25 * clamp(height / 740, 0.6);
+    return this.isShort ? 1.2 : 1.9;
+  }
+
+  layOut() {
+    const { height } = this.dots;
+    const width = this.dots.width - this.safeRight();
+    this.edge = this.textEdge();
+    this.timeline.resize(width, height, this.isNarrow, this.edge);
+    this.geometry = layerGeometry(width, height, {
+      narrow: this.isNarrow,
+      short: this.isShort,
+      textEdge: this.edge,
+    });
     this.placeLabels();
     this.homes = this.arrange(0);
     this.nextHomes = null;
     this.place();
-    // Dots glide when a keyboard opens, but a new width would only smear them.
-    if (turned) dots.settle();
-    dots.draw();
-    dots.wake();
-  }
-
-  fitTimeline() {
-    const { width, height } = this.dots;
-    this.timeline.resize(width, height, this.isNarrow, this.edge);
+    this.dots.wake();
   }
 
   placeLabels() {
@@ -102,7 +117,8 @@ export class Stage {
   }
 
   picture(name) {
-    const { width: W, height: H } = this.dots;
+    const { height: H } = this.dots;
+    const W = this.dots.width - this.safeRight();
     const shape = this.shapes.get(name);
     let scale;
     let left;
@@ -110,8 +126,9 @@ export class Stage {
     if (this.isNarrow) {
       if (name === "portrait") {
         // In a conversation the portrait makes room for the answer.
-        const share = this.talking ? 0.45 : 0.56;
-        scale = Math.min((W * 1.02) / shape.width, (H * share) / shape.height);
+        // Before one it ends where the name begins.
+        const room = this.talking ? H * 0.45 : Math.min(H * 0.56, this.textTop() + 4);
+        scale = Math.min((W * 1.02) / shape.width, room / shape.height);
         top = -6;
       } else {
         scale = (W * 0.94) / shape.width;
@@ -168,16 +185,17 @@ export class Stage {
   }
 
   place() {
-    const { homes, nextHomes, dots, timeline, progress } = this;
+    const { homes, nextHomes, dots, timeline, progress, calm } = this;
     const { target } = dots;
     const elapsed = nextHomes ? performance.now() - this.departure : 0;
     const turn = Math.max(0, (progress - 0.04) / 0.28) * 1.5;
+    const inTimeline = progress >= TIMELINE_OPENS;
     const step = { x: 0, y: 0 };
     for (let i = 0, j = 0; i < COUNT; i++, j += 2) {
       const from = nextHomes && elapsed >= order[i] * this.departureSpread ? nextHomes : homes;
       let x = from[j];
       let y = from[j + 1];
-      const share = turn > 0 ? smooth(clamp(turn - order[i] * 0.5)) : 0;
+      const share = calm ? Number(inTimeline) : turn > 0 ? smooth(clamp(turn - order[i] * 0.5)) : 0;
       if (share > 0) {
         timeline.home(i, step);
         x += (step.x - x) * share;
@@ -226,14 +244,14 @@ export class Stage {
 
   updateProgress() {
     this.dots.speed = this.progress > 0 ? 2.2 : 1;
-    this.timeline.scrollTo(this.progress);
+    this.timeline.scrollTo(this.progress, this.calm);
     this.place();
     this.updateOverlays();
   }
 
   updateOverlays() {
     const { progress } = this;
-    this.events.classList.toggle("gone", progress < 0.27);
+    this.events.classList.toggle("gone", progress < TIMELINE_OPENS);
     const layersOpen = this.mode === "apart" || this.mode === "asking";
     this.labels.root.classList.toggle("gone", progress > 0.05 || !layersOpen);
     this.onProgress(progress);

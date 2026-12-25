@@ -5,10 +5,8 @@ import { ACCENT_START, COUNT, DARK_START, band, u, v } from "./random.js";
 export const ROUTES = ["general", "profile", "github", "combined"];
 export const SHEETS = { documents: 1, github: 2 };
 
-const LABEL_ROOM = 175;
-
-/** textEdge is where the text column ends on a wide screen. */
-export function layerGeometry(width, height, narrow, textEdge) {
+/** On a wide screen textEdge is where the text column ends. */
+export function layerGeometry(width, height, { narrow, short, textEdge }) {
   if (narrow) {
     const x = width * 0.35;
     const halfWidth = width * 0.31;
@@ -22,18 +20,19 @@ export function layerGeometry(width, height, narrow, textEdge) {
       question: { x: x - halfWidth * 0.75, y: y[0] - halfHeight * 0.75, radius: 20 },
     };
   }
+  const labelRoom = short ? 150 : 175;
   const left = textEdge + 16;
   const halfWidth = Math.min(
     width * 0.2,
     height * 0.36,
-    (width - LABEL_ROOM - left) / 2,
+    (width - labelRoom - left) / 2,
   );
   const halfHeight = Math.min(height * 0.105, halfWidth * 0.36);
   const x = Math.min(
     Math.max(width * 0.67, left + halfWidth),
-    width - LABEL_ROOM - halfWidth,
+    width - labelRoom - halfWidth,
   );
-  const y = [0.17, 0.47, 0.77].map((share) => height * share);
+  const y = (short ? [0.16, 0.44, 0.72] : [0.17, 0.47, 0.77]).map((share) => height * share);
   const radius = halfWidth * 0.2;
   return {
     x,

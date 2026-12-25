@@ -32,7 +32,13 @@
 
 * { box-sizing: border-box }
 
-html, body { height: 100%; margin: 0; overflow: hidden }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none }
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%; /* iOS enlarges text on a phone held sideways */
+  text-size-adjust: 100%;
+}
 
 body {
   font: 500 16px/1.5 "Nunito Sans", "Avenir Next", "Segoe UI", sans-serif;
@@ -42,7 +48,7 @@ body {
 }
 
 h1, h2, p, ol { margin: 0; padding: 0 }
-:focus-visible { outline: 3px solid currentColor; outline-offset: 3px }
+:focus-visible { outline: 3px solid var(--brown); outline-offset: 3px }
 
 button, textarea { font: inherit; color: inherit }
 
@@ -50,11 +56,13 @@ button {
   border: 0;
   cursor: pointer;
   touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
   transition: transform 160ms var(--ease-out);
 }
 
 button:active { transform: scale(.97) }
-button:disabled { cursor: default; transform: none }
+button[aria-disabled="true"] { cursor: default; transform: none }
 
 .plain {
   padding: 6px 0;
@@ -68,8 +76,11 @@ button:disabled { cursor: default; transform: none }
 /* ---------- the scene ---------- */
 
 #page { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; outline: 0 }
-.track { height: 760% }
-#pin { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden }
+/* Without the scene there is no timeline to scroll to. */
+.track { height: 100% }
+.staged .track { height: 760% }
+body:not(.staged) #hint { display: none }
+#pin { --safe-right: env(safe-area-inset-right, 0px); position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden }
 #portrait { position: absolute; inset: 0; width: 100%; height: 100% }
 
 .fade { transition: opacity 200ms ease }
@@ -111,18 +122,22 @@ button:disabled { cursor: default; transform: none }
 .to-left .tag { right: 14px; left: auto; text-align: right }
 [data-now] .tag { top: -18px; left: 24px; font-size: 24px }
 
-/* The page shows these texts in the caption; here they are for screen readers. */
-.detail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+/* For screen readers. The page shows the texts of the steps in the caption. */
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 
 .layer { position: absolute; top: 0; left: 0; transition: opacity 200ms var(--ease-out) }
 .layer b { display: block; font: var(--display); font-size: 29px; line-height: 1 }
 .layer span { display: block; max-width: 150px; margin-top: 3px; font-size: 14.5px; font-weight: 700; line-height: 1.25 }
-.layer.unused { opacity: .6 }
+.layer.unused { opacity: .85 }
+
+/* Hidden from screen readers too, unlike the timeline. */
+#layers { transition: opacity 200ms ease, visibility 200ms }
+#layers.gone { visibility: hidden }
 
 #hint {
   position: absolute;
-  right: 24px;
-  bottom: 22px;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
   padding: 2px 6px;
   background: var(--stone);
   font-weight: 700;
@@ -132,9 +147,10 @@ button:disabled { cursor: default; transform: none }
 
 #copy {
   position: absolute;
-  top: clamp(18px, 5vh, 48px);
-  bottom: clamp(18px, 5vh, 48px);
-  left: clamp(20px, 5vw, 72px);
+  z-index: 1;
+  top: max(clamp(18px, 5vh, 48px), env(safe-area-inset-top));
+  bottom: max(clamp(18px, 5vh, 48px), env(safe-area-inset-bottom));
+  left: max(clamp(20px, 5vw, 72px), env(safe-area-inset-left));
   width: min(480px, 52vw);
   display: flex;
   flex-direction: column;
@@ -231,7 +247,7 @@ button:disabled { cursor: default; transform: none }
 .answer img { max-width: 100% }
 /* The default font on macOS cannot stretch brackets. */
 .answer math { font-family: "STIX Two Math", "Cambria Math", "Noto Sans Math", math }
-.answer math[display="block"] { max-width: 100%; overflow: auto hidden }
+.formula { overflow: auto hidden }
 
 /* ---------- the timeline caption ---------- */
 
@@ -258,7 +274,13 @@ button:disabled { cursor: default; transform: none }
 }
 
 #message:focus-visible { outline-width: 2px; outline-offset: 0 }
-#message::placeholder { color: inherit; opacity: .78 }
+#message::placeholder { color: inherit; opacity: .85 }
+
+.cramped #pin { min-height: 48px }
+.cramped #copy { top: 2px; bottom: auto }
+.cramped #copy > :not(#ask, #status), .cramped :is(#portrait, #hint) { display: none }
+.cramped #message { padding-block: 3px }
+.cramped #send { height: 34px }
 
 #send { height: 48px; padding: 0 20px; color: var(--cream); background: var(--fern); font-weight: 700 }
 .setup { margin: 8px 0 0 }
@@ -266,15 +288,16 @@ button:disabled { cursor: default; transform: none }
 .busy .extras, .busy #send { opacity: .6 }
 
 @media (hover: hover) and (pointer: fine) {
-  .plain:enabled:hover, .answer a:hover { text-decoration-thickness: 3px }
+  .plain:not([aria-disabled="true"]):hover, .answer a:hover { text-decoration-thickness: 3px }
 }
 
 /* ---------- phones, and tablets held upright ---------- */
 
-@media (max-width: 759px), (max-width: 899px) and (orientation: portrait) {
+@media (max-width: 759px) and (max-aspect-ratio: 13/10), (max-width: 899px) and (orientation: portrait) {
   #copy { top: 38%; width: min(480px, calc(100% - 40px)) }
   #talk { margin-right: -20px; padding-right: 20px }
-  #name { font-size: 66px }
+  #name { font-size: clamp(46px, 7.8vh, 66px) }
+  .typing #name { font-size: 46px }
   .intro, .answer { font-size: 16.5px }
   .answer.long { font-size: 16px }
   .intro, .turn:last-child, #caption { min-height: 100px }
@@ -287,9 +310,10 @@ button:disabled { cursor: default; transform: none }
 
   #ideas { flex-wrap: nowrap }
   #ideas .plain, #apart { flex: none; white-space: nowrap }
-  .extras { margin-right: -20px; padding-right: 20px; overflow-x: auto; scrollbar-width: none }
+  /* The padding is room for the focus outline, which scrolling boxes cut off. */
+  .extras { margin: -6px -20px -6px -6px; padding: 6px 20px 6px 6px; overflow-x: auto; scrollbar-width: none }
   body:not(.talking) .extras { overflow: visible }
-  body:not(.talking) #ideas { margin-right: -20px; overflow-x: auto; scrollbar-width: none }
+  body:not(.talking) #ideas { margin: 2px -20px -6px -6px; padding: 6px 20px 6px 6px; overflow-x: auto; scrollbar-width: none }
   .talking .extras { display: flex; align-items: center; gap: 18px }
   .typing .extras { display: none }
 
@@ -306,6 +330,38 @@ button:disabled { cursor: default; transform: none }
   /* The steps lie too close together for dates; the caption has them. */
   .tag { font-size: 13px }
   .tag small { display: none }
+  .layer b { font-size: 21px }
+  .layer span { max-width: 135px; font-size: 12.5px }
+}
+
+@media (max-width: 340px) {
+  .tag, .tag small { font-size: 11px }
+}
+
+/* Two columns on a small screen, such as a phone held sideways. */
+@media (max-width: 759px) and (min-aspect-ratio: 13/10) {
+  #copy { width: 46vw }
+  .intro, .answer { font-size: 16px }
+  #caption h2 { font-size: 34px }
+  .tag, .tag small { font-size: min(11.5px, 1.8vw) }
+}
+
+/* A phone held sideways, with the bars of the browser. */
+@media (max-height: 340px) {
+  #copy { top: 10px; bottom: max(12px, env(safe-area-inset-bottom)) }
+  #name { font-size: 44px }
+  #caption h2 { font-size: 34px; margin-bottom: .3em }
+  #caption .answer { min-height: 2.9em }
+}
+
+/* Low screens: the text ends just above the field, without touching it. */
+@media (max-height: 700px) {
+  #talk-inner { padding-bottom: 10px }
+}
+
+/* Small phones: the portrait gets the room below the introduction. */
+@media (max-height: 700px) and (max-aspect-ratio: 13/10) {
+  .intro { min-height: 0 }
 }
 
 @media (prefers-reduced-motion: reduce) {
