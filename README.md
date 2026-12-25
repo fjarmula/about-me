@@ -261,6 +261,6 @@ the agent integrations initialize.
 
 - `.env`, knowledge documents, and local Qdrant data are excluded by `.gitignore`.
 - Retrieved filenames are retained internally for future citations but are not exposed
-  by the current source badges.
+  on the page.
 - Repository content and document text are treated as untrusted evidence and cannot
   override the assistant's system instructions.
