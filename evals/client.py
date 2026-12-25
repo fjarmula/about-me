@@ -1,5 +1,6 @@
 """Asks a running site one question over POST /chat/stream and times each step."""
 
+import http.client
 import json
 import os
 import time
@@ -22,14 +23,13 @@ def ask(url: str, message: str, history: list[dict[str, str]]) -> dict[str, Any]
         "total_seconds": None,
         "error": None,
     }
-    headers = {"Content-Type": "application/json"}
-    if secret := os.getenv(BYPASS_VARIABLE):
-        headers["x-vercel-protection-bypass"] = secret
     request = urllib.request.Request(
         url.rstrip("/") + "/chat/stream",
         data=json.dumps({"message": message, "history": history}).encode(),
-        headers=headers,
+        headers={"Content-Type": "application/json"},
     )
+    if secret := os.getenv(BYPASS_VARIABLE):
+        request.add_unredirected_header("x-vercel-protection-bypass", secret)
     started = time.monotonic()
     finished = False
     try:
@@ -56,7 +56,7 @@ def ask(url: str, message: str, history: list[dict[str, str]]) -> dict[str, Any]
             result["error"] = {"status": 0, "detail": "The stream ended too early."}
     except urllib.error.HTTPError as error:
         result["error"] = {"status": error.code, "detail": error.reason}
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, http.client.HTTPException) as error:
         result["error"] = {"status": 0, "detail": f"{type(error).__name__}: {error}"}
     result["total_seconds"] = round(time.monotonic() - started, 2)
     return result

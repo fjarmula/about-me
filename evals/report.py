@@ -41,19 +41,18 @@ def write_report(
 
 
 def heading(run: dict[str, Any], results: list[dict[str, Any]]) -> str:
+    answers = [answer for result in results for answer in result["answers"]]
     lines = [
         f"# How good the answers are: {run['label']}",
         "",
         (
-            f"{len(results)} questions, {len(run['answers'])} answers, asked on "
+            f"{len(results)} questions, {len(answers)} answers, asked on "
             f"{run['facts']['today']} at {run['url']}, up to {run['parallel']} at once."
         ),
     ]
     if run["stopped"]:
         lines += ["", f"**This run is not complete: {run['stopped']}**"]
-    unjudged = sum(
-        not answer["judge"] and not answer["error"] for answer in run["answers"]
-    )
+    unjudged = sum(not answer["judge"] and not answer["error"] for answer in answers)
     if unjudged:
         lines += ["", f"**{unjudged} answers were checked by rules only, not judged.**"]
     return "\n".join(lines)

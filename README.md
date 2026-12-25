@@ -172,7 +172,7 @@ discovery, deterministic IDs, quota retries, and collection replacement safety.
 ## Measure the Answers
 
 Unit tests use a fake model, so they cannot tell whether the answers are good. `evals/`
-asks a running site the 29 questions in [`evals/questions.toml`](evals/questions.toml)
+asks a running site the 30 questions in [`evals/questions.toml`](evals/questions.toml)
 three times each and reports on correctness, form, speed and which questions are
 unstable. Run it by hand, before and after a change to the assistant. It is not part of
 the automatic checks, because it uses quota that is shared with the live site.
@@ -183,7 +183,7 @@ With the site running on port 5001:
 uv run --env-file .env python -m evals --label "my change" --save evals/my-change --compare evals/baseline.json
 ```
 
-This takes about four minutes, prints the report and writes `evals/my-change.md` and
+This takes about five minutes, prints the report and writes `evals/my-change.md` and
 `evals/my-change.json`. [`evals/baseline.md`](evals/baseline.md) is the report before the
 answers were reworked.
 

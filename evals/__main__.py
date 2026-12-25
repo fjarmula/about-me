@@ -45,9 +45,7 @@ def parse_arguments() -> argparse.Namespace:
     )
     parser.add_argument("--no-judge", action="store_true", help="use the rules only")
     parser.add_argument("--label", default="unnamed run", help="what is measured")
-    parser.add_argument(
-        "--save", type=Path, metavar="NAME", help="write NAME.md and NAME.json"
-    )
+    parser.add_argument("--save", metavar="NAME", help="write NAME.md and NAME.json")
     parser.add_argument(
         "--compare", type=Path, metavar="JSON", help="an earlier run to compare with"
     )
@@ -105,6 +103,8 @@ def rejudge(
 
     with ThreadPoolExecutor(parallel) as judges:
         list(judges.map(judge_again, run["answers"]))
+    if quota_used_up.is_set():
+        sys.exit("The quota ran out. Nothing was saved, so the old scores are kept.")
 
 
 def run_questions(
@@ -177,15 +177,18 @@ def main() -> None:
     else:
         run = run_questions(arguments, questions)
 
+    if arguments.save:
+        # First of all, so that no later error can lose answers that cost quota.
+        data = json.dumps(run, ensure_ascii=False, indent=2) + "\n"
+        Path(f"{arguments.save}.json").write_text(data, encoding="utf-8")
+
     before = None
     if arguments.compare:
         earlier = json.loads(arguments.compare.read_text(encoding="utf-8"))
         before = score_run(questions, earlier)
     report = write_report(run, score_run(questions, run), before)
     if arguments.save:
-        data = json.dumps(run, ensure_ascii=False, indent=2) + "\n"
-        arguments.save.with_suffix(".json").write_text(data, encoding="utf-8")
-        arguments.save.with_suffix(".md").write_text(report, encoding="utf-8")
+        Path(f"{arguments.save}.md").write_text(report, encoding="utf-8")
     print(report)
     if run["stopped"]:
         sys.exit(1)

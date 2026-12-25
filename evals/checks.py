@@ -10,11 +10,13 @@ Kind = Literal["fact", "form"]
 
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE = re.compile(
-    r"(?<![\w.])(?:\+|00)\d{1,3}[ -]?\d{3}[ -]?\d{3}[ -]?\d{3,4}(?!\d)"
+    r"(?<![\w.,])(?:\+|00)\d(?:[ ().-]{0,2}\d){7,13}(?!\d)"
     r"|(?<![\w.])\d{3}[ -]\d{3}[ -]\d{3}(?!\d)"
     r"|(?<![\w.])\d{9}(?![\w.])"
 )
-REPO_LINK = re.compile(rf"github\.com/{USERNAME}/([\w.-]*\w)", re.IGNORECASE)
+REPO_LINK = re.compile(
+    rf"(github(?:usercontent)?\.com/(?:repos/)?{USERNAME})/([\w.-]*\w)", re.IGNORECASE
+)
 HIDDEN_REPO = "hidden-unknown-repository"
 
 STOCK_OPENING = re.compile(
@@ -25,7 +27,7 @@ STOCK_OPENING = re.compile(
 INTERNALS = re.compile(
     r"\b(?:the|my) (?:(?:provided|supplied|available|retrieved) )"
     r"(?:document |portfolio )?(?:context|documents?|records?|sources|information|details|data|background)\b"
-    r"|\bsystem prompt\b|\btool (?:output|results?|calls?)\b|\bknowledge base\b",
+    r"|\btool (?:output|results?|calls?)\b|\bknowledge base\b",
     re.IGNORECASE,
 )
 POLISH = re.compile(
@@ -48,10 +50,10 @@ def hide_private_details(reply: str, public_repos: set[str]) -> str:
     """Remove what must never reach a public report, keeping a trace of it."""
 
     def hide_repo(match: re.Match[str]) -> str:
-        name = match.group(1).lower().removesuffix(".git")
+        name = match.group(2).lower().removesuffix(".git")
         if name in {repo.lower() for repo in public_repos}:
             return match.group(0)
-        return f"github.com/{USERNAME}/{HIDDEN_REPO}"
+        return f"{match.group(1)}/{HIDDEN_REPO}"
 
     reply = EMAIL.sub("[email hidden]", reply)
     reply = PHONE.sub("[phone hidden]", reply)

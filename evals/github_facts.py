@@ -1,6 +1,7 @@
 """Facts that change over time, read from GitHub's public API without a token."""
 
 import json
+import urllib.error
 import urllib.request
 from datetime import UTC, datetime
 from typing import Any
@@ -8,6 +9,7 @@ from typing import Any
 USERNAME = "fjarmula"
 API = "https://api.github.com"
 README_LIMIT = 6_000
+EMPTY_REPOSITORY_STATUS = 409
 
 
 def fetch(url: str) -> bytes:
@@ -27,13 +29,7 @@ def load_facts(readmes: set[str], now: datetime | None = None) -> dict[str, Any]
     this_month = [
         repo["name"]
         for repo in repos
-        if repo["pushed_at"] >= month_start
-        and json.loads(
-            fetch(
-                f"{API}/repos/{USERNAME}/{repo['name']}/commits"
-                f"?since={month_start}&per_page=1"
-            )
-        )
+        if repo["pushed_at"] >= month_start and has_commits(repo["name"], month_start)
     ]
     return {
         "today": now.date().isoformat(),
@@ -60,6 +56,16 @@ def load_facts(readmes: set[str], now: datetime | None = None) -> dict[str, Any]
         "this_month": this_month,
         "readmes": {name: load_readme(name) for name in sorted(readmes)},
     }
+
+
+def has_commits(name: str, since: str) -> bool:
+    url = f"{API}/repos/{USERNAME}/{name}/commits?since={since}&per_page=1"
+    try:
+        return bool(json.loads(fetch(url)))
+    except urllib.error.HTTPError as error:
+        if error.code == EMPTY_REPOSITORY_STATUS:
+            return False
+        raise
 
 
 def load_readme(name: str) -> str:
