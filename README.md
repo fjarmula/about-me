@@ -168,6 +168,7 @@ discovery, deterministic IDs, quota retries, and collection replacement safety.
 | --- | --- | --- |
 | `GET` | `/` | Render the chat application |
 | `POST` | `/chat` | Submit a message and recent conversation history |
+| `POST` | `/chat/stream` | Same request, but each step is reported as it happens |
 | `GET` | `/docs` | Open the generated Swagger UI |
 
 Example request:
@@ -177,6 +178,25 @@ curl -X POST http://127.0.0.1:5001/chat \
   -H 'Content-Type: application/json' \
   -d '{"message":"What projects has Filip worked on?","history":[]}'
 ```
+
+`/chat/stream` returns `application/x-ndjson`, one JSON object per line:
+
+```json
+{"type":"route","route":"combined"}
+{"type":"source","kind":"documents","state":"reading"}
+{"type":"source","kind":"documents","state":"done"}
+{"type":"source","kind":"github","state":"reading"}
+{"type":"source","kind":"github","state":"done"}
+{"type":"answer","reply":"...","reply_html":"...","sources":[{"kind":"github","label":"GitHub search"}]}
+```
+
+- A stream ends with exactly one `answer` or `error`, for example
+  `{"type":"error","status":429,"detail":"..."}`. Once the stream has started, the HTTP
+  status stays 200 and errors carry the status `/chat` would have returned.
+- `done` means that reading has ended, not that it found something. The `sources` of the
+  answer name what was actually used.
+- `github` can go through `reading` and `done` more than once, because the assistant may
+  look something up, think, and look again. A source that is not read is never sent.
 
 ## GitHub Safety
 
