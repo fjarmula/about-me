@@ -66,13 +66,17 @@ export class Timeline {
     this.width = width;
     this.narrow = narrow;
     this.left = narrow ? 0 : textEdge;
-    this.x = width * (narrow ? 0.5 : 0.68);
     this.y = height * (narrow ? 0.1 : 0.13);
     this.clearLeft = Math.max(width * 0.4, textEdge + 16);
     this.clearBelow = height * 0.63;
-    this.scale = narrow
-      ? Math.min(height * 0.54, width)
-      : Math.min(height * 0.84, (this.x - this.clearLeft) / 0.31);
+    if (narrow) {
+      this.scale = Math.min(height * 0.54, width);
+      this.x = width * 0.5;
+    } else {
+      // The steps reach 0.3 to both sides; the rest is room for their names.
+      this.scale = Math.min(height * 0.84, (width - this.clearLeft) / 0.75);
+      this.x = Math.max(width * 0.68, this.clearLeft + this.scale * 0.31);
+    }
     // The cone reaches the bottom of the screen at every scale.
     this.stretch = Math.max(1, (height * 1.05) / (this.scale * CONE_LENGTH));
 

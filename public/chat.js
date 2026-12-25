@@ -124,7 +124,7 @@ async function follow(question, status) {
     if (event.type === "answer") return event;
     if (event.type === "route") {
       stage?.showRoute(event.route);
-      status(event.route === "general" ? "Writing the answer" : "Choosing what to read");
+      status(event.route === "general" ? "Writing the answer" : "Working on the answer");
     } else if (event.type === "source" && event.state === "reading") {
       reading.add(event.kind);
       stage?.showReading(event.kind);
@@ -311,6 +311,8 @@ tone.addEventListener("load", () => {
     textEdge: () => copy.offsetLeft + copy.offsetWidth,
   });
   stage.onProgress = showProgress;
+  // A quick visitor may have asked before the portrait was loaded.
+  if (busy) stage.ask();
   stage.scrollTo(page.scrollTop / (page.scrollHeight - page.clientHeight || 1));
 });
 tone.src = canvas.dataset.tone;

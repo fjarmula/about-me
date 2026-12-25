@@ -51,6 +51,7 @@ export class Stage {
     this.wantedProgress = 0;
     this.warmth = 0; // 0: accent dots are brown, 1: they are green
     this.steps = [];
+    this.forget();
     this.onProgress = () => {};
 
     this.paint();
@@ -58,6 +59,8 @@ export class Stage {
     this.dots.settle();
     this.dots.appear();
     new ResizeObserver(() => this.resize()).observe(canvas);
+    // The names on the timeline have their real width only in their own font.
+    document.fonts?.ready.then(() => this.fitTimeline());
   }
 
   /* ---------- layout ---------- */
@@ -72,7 +75,7 @@ export class Stage {
     this.isNarrow = narrow;
     const edge = this.textEdge();
     this.edge = edge;
-    this.timeline.resize(clientWidth, clientHeight, narrow, edge);
+    this.fitTimeline();
     this.geometry = layerGeometry(clientWidth, clientHeight, narrow, edge);
     this.placeLabels();
     this.homes = this.arrange(0);
@@ -82,6 +85,11 @@ export class Stage {
     if (turned) dots.settle();
     dots.draw();
     dots.wake();
+  }
+
+  fitTimeline() {
+    const { width, height } = this.dots;
+    this.timeline.resize(width, height, this.isNarrow, this.edge);
   }
 
   placeLabels() {
@@ -282,14 +290,19 @@ export class Stage {
 
   /* ---------- one question on its way ---------- */
 
+  forget() {
+    this.route = null; // unknown until the stream names it
+    this.seen = new Set(); // sources read for this question
+    this.active = new Set(); // sources being read right now
+    this.toShow = new Set(); // sources the next step has to show
+    this.hurry = false; // true once the answer is on the page
+  }
+
   /** The question arrives at the router. */
   ask() {
     this.stop();
     this.dots.complete();
-    this.route = null;
-    this.seen = new Set(); // sources read for this question
-    this.active = new Set(); // sources being read right now
-    this.hurry = false;
+    this.forget();
     this.talking = true;
     this.setMode("asking");
     this.queue(() => {
@@ -318,13 +331,14 @@ export class Stage {
   /** The assistant may go back to a source, so this can run more than once. */
   showReading(kind) {
     if (!(kind in SHEETS)) return;
-    const again = this.seen.has(kind) && !this.active.size;
-    const stayedHere = again && this.lastRead === kind;
     this.seen.add(kind);
     this.active.add(kind);
-    this.lastRead = kind;
-    if (stayedHere) this.queue(() => this.label(kind, "reading"), "again", 0);
-    else this.queue(() => this.sendToSources([...this.active]), "reading");
+    this.toShow.add(kind);
+    this.queue(() => {
+      const kinds = new Set([...this.toShow, ...this.active]);
+      this.toShow.clear();
+      this.sendToSources([...kinds]);
+    }, "reading");
   }
 
   sendToSources(kinds) {
@@ -335,9 +349,9 @@ export class Stage {
 
   showRead(kind) {
     if (!(kind in SHEETS)) return;
+    this.active.delete(kind);
     this.queue(() => {
-      this.active.delete(kind);
-      this.label(kind, "read");
+      if (!this.active.has(kind)) this.label(kind, "read");
     }, "read", 0);
   }
 

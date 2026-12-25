@@ -135,7 +135,7 @@ button:disabled { cursor: default; transform: none }
   top: clamp(18px, 5vh, 48px);
   bottom: clamp(18px, 5vh, 48px);
   left: clamp(20px, 5vw, 72px);
-  width: min(480px, calc(100% - 40px));
+  width: min(480px, 52vw);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -169,7 +169,7 @@ button:disabled { cursor: default; transform: none }
 #talk.more-above { --above: 36px }
 #talk.more-below { --below: 36px }
 
-h1 {
+#name {
   margin: 0 0 .24em -.03em;
   font: var(--display);
   font-size: clamp(44px, min(11.2vw, 18vh), 168px);
@@ -178,8 +178,8 @@ h1 {
 }
 
 /* The name leaves as a whole instead of being cut by the edge. */
-h1 { transition: opacity 200ms var(--ease-out) }
-.more-above h1 { opacity: 0 }
+#name { transition: opacity 200ms var(--ease-out) }
+.more-above #name { opacity: 0 }
 
 /* A short answer takes the room of the introduction, so the name stays put. */
 .intro, .turn:last-child { min-height: 152px }
@@ -238,6 +238,7 @@ h1 { transition: opacity 200ms var(--ease-out) }
 #caption { min-height: 152px }
 #caption h2 { font: var(--display); font-size: clamp(42px, 4.7vw, 72px); letter-spacing: -.025em; margin-bottom: .5em; text-wrap: balance }
 #caption .answer { min-height: 4.3em }
+#caption .note { min-height: 1.5em }
 
 /* ---------- the question field ---------- */
 
@@ -271,14 +272,14 @@ h1 { transition: opacity 200ms var(--ease-out) }
 /* ---------- phones, and tablets held upright ---------- */
 
 @media (max-width: 759px), (max-width: 899px) and (orientation: portrait) {
-  #copy { top: 45% }
+  #copy { top: 38%; width: min(480px, calc(100% - 40px)) }
   #talk { margin-right: -20px; padding-right: 20px }
-  h1 { font-size: 66px }
+  #name { font-size: 66px }
   .intro, .answer { font-size: 16.5px }
   .answer.long { font-size: 16px }
   .intro, .turn:last-child, #caption { min-height: 100px }
   .note { margin-bottom: 8px; font-size: 14px }
-  #hint, .talking h1 { display: none }
+  #hint, .talking #name { display: none }
 
   /* The picture keeps the upper part of the screen, the text the lower. */
   .talking #copy { top: 46% }
@@ -302,6 +303,9 @@ h1 { transition: opacity 200ms var(--ease-out) }
 @media (max-height: 520px) {
   #ideas { display: none }
   .intro, .turn:last-child, #caption { min-height: 0 }
+  /* The steps lie too close together for dates; the caption has them. */
+  .tag { font-size: 13px }
+  .tag small { display: none }
 }
 
 @media (prefers-reduced-motion: reduce) {
