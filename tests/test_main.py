@@ -11,7 +11,7 @@ class ChatEndpointTests(unittest.TestCase):
         error = RuntimeError("429 RESOURCE_EXHAUSTED: quota exceeded")
 
         with (
-            patch("app.agent.run_agent", new=AsyncMock(side_effect=error)),
+            patch("app.assistant.agent.run_agent", new=AsyncMock(side_effect=error)),
             TestClient(app) as client,
         ):
             response = client.post(

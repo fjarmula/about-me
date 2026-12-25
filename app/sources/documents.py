@@ -1,8 +1,9 @@
+import asyncio
 import logging
 import math
 import re
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from functools import lru_cache
 from pathlib import Path
 
@@ -12,7 +13,7 @@ from langchain_qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient, models
 
 from app.core import config
-from app.custom_types import RetrievalMode
+from app.sources.types import RetrievalMode, SourceEvent
 
 logger = logging.getLogger(__name__)
 _EMBEDDING_BATCH_SIZE = 90
@@ -164,3 +165,27 @@ def retrieve_context(
             fetch_k=config.RAG_BROAD_FETCH_K,
         )
     return vector_store.similarity_search(query, k=config.RAG_RESULTS)
+
+
+async def retrieve_documents(
+    message: str,
+    mode: RetrievalMode,
+) -> list[Document]:
+    try:
+        return await asyncio.to_thread(retrieve_context, message, mode)
+    except Exception:
+        logger.exception("Could not retrieve document context")
+        return []
+
+
+async def read_documents(
+    message: str,
+    mode: RetrievalMode,
+    report: Callable[[SourceEvent], None],
+) -> list[Document]:
+    if not is_vector_db_configured():
+        return []
+    report(SourceEvent(kind="documents", state="reading"))
+    documents = await retrieve_documents(message, mode)
+    report(SourceEvent(kind="documents", state="done"))
+    return documents

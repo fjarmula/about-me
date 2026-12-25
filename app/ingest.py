@@ -4,14 +4,20 @@ from uuid import NAMESPACE_URL, uuid5
 
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+from pydantic import BaseModel
 from pypdf import PdfReader
 
 from app.core import config
-from app.custom_types import IngestionResult
-from app.vector_db import close_vector_db, project_path, replace_documents
+from app.sources.documents import close_vector_db, project_path, replace_documents
 
 SUPPORTED_SUFFIXES = {".pdf", ".txt", ".md"}
 FILE_TYPES = {".pdf": "pdf", ".txt": "text", ".md": "markdown"}
+
+
+class IngestionResult(BaseModel):
+    files: int
+    source_documents: int
+    chunks: int
 
 
 def build_metadata(path: Path, source_root: Path) -> dict[str, str]:

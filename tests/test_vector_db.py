@@ -3,7 +3,7 @@ from unittest.mock import Mock, patch
 
 from langchain_core.documents import Document
 
-from app.vector_db import (
+from app.sources.documents import (
     embed_documents,
     replace_documents,
     retrieve_context,
@@ -18,8 +18,8 @@ class VectorDatabaseTests(unittest.TestCase):
         self.assertEqual(retry_delay(error), 31)
         self.assertIsNone(retry_delay(RuntimeError("Connection failed")))
 
-    @patch("app.vector_db.time.sleep")
-    @patch("app.vector_db.get_embeddings")
+    @patch("app.sources.documents.time.sleep")
+    @patch("app.sources.documents.get_embeddings")
     def test_embedding_batch_retries_after_quota_error(
         self,
         get_embeddings: Mock,
@@ -36,8 +36,8 @@ class VectorDatabaseTests(unittest.TestCase):
         self.assertEqual(vectors, [[0.1, 0.2]])
         sleep.assert_called_once_with(4)
 
-    @patch("app.vector_db.get_qdrant_client")
-    @patch("app.vector_db.embed_documents", side_effect=RuntimeError("quota"))
+    @patch("app.sources.documents.get_qdrant_client")
+    @patch("app.sources.documents.embed_documents", side_effect=RuntimeError("quota"))
     def test_failed_embeddings_preserve_existing_collection(
         self,
         _embed: Mock,
@@ -48,8 +48,8 @@ class VectorDatabaseTests(unittest.TestCase):
 
         get_client.assert_not_called()
 
-    @patch("app.vector_db.get_qdrant_client")
-    @patch("app.vector_db.embed_documents", return_value=[[0.1, 0.2]])
+    @patch("app.sources.documents.get_qdrant_client")
+    @patch("app.sources.documents.embed_documents", return_value=[[0.1, 0.2]])
     def test_replacement_uploads_precomputed_vectors(
         self,
         _embed: Mock,
@@ -73,8 +73,8 @@ class VectorDatabaseTests(unittest.TestCase):
         self.assertEqual(point.vector, [0.1, 0.2])
         self.assertEqual(point.payload["metadata"], {"source": "profile.md"})
 
-    @patch("app.vector_db.get_qdrant_client")
-    @patch("app.vector_db.is_vector_db_configured", return_value=False)
+    @patch("app.sources.documents.get_qdrant_client")
+    @patch("app.sources.documents.is_vector_db_configured", return_value=False)
     def test_unavailable_database_returns_empty(
         self,
         _is_configured: Mock,
@@ -83,9 +83,9 @@ class VectorDatabaseTests(unittest.TestCase):
         self.assertEqual(retrieve_context("What does Filip study?"), [])
         get_client.assert_not_called()
 
-    @patch("app.vector_db.get_vector_store")
-    @patch("app.vector_db.get_qdrant_client")
-    @patch("app.vector_db.is_vector_db_configured", return_value=True)
+    @patch("app.sources.documents.get_vector_store")
+    @patch("app.sources.documents.get_qdrant_client")
+    @patch("app.sources.documents.is_vector_db_configured", return_value=True)
     def test_missing_collection_returns_empty(
         self,
         _is_configured: Mock,
@@ -97,9 +97,9 @@ class VectorDatabaseTests(unittest.TestCase):
         self.assertEqual(retrieve_context("What does Filip study?"), [])
         get_store.assert_not_called()
 
-    @patch("app.vector_db.get_vector_store")
-    @patch("app.vector_db.get_qdrant_client")
-    @patch("app.vector_db.is_vector_db_configured", return_value=True)
+    @patch("app.sources.documents.get_vector_store")
+    @patch("app.sources.documents.get_qdrant_client")
+    @patch("app.sources.documents.is_vector_db_configured", return_value=True)
     def test_retrieval_does_not_classify_meta_questions(
         self,
         _is_configured: Mock,
@@ -114,9 +114,9 @@ class VectorDatabaseTests(unittest.TestCase):
         get_store.return_value.similarity_search.assert_called_once_with("hello", k=5)
         get_store.return_value.max_marginal_relevance_search.assert_not_called()
 
-    @patch("app.vector_db.get_vector_store")
-    @patch("app.vector_db.get_qdrant_client")
-    @patch("app.vector_db.is_vector_db_configured", return_value=True)
+    @patch("app.sources.documents.get_vector_store")
+    @patch("app.sources.documents.get_qdrant_client")
+    @patch("app.sources.documents.is_vector_db_configured", return_value=True)
     def test_broad_retrieval_uses_mmr(
         self,
         _is_configured: Mock,

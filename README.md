@@ -81,15 +81,24 @@ in `public/js/`; the template gives each of them the app version, so raise `VERS
 ```text
 .
 ├── app/
+│   ├── main.py              # FastAPI entry point, home page, static files
+│   ├── api/
+│   │   ├── chat.py          # /chat, /chat/stream and error mapping
+│   │   └── schemas.py       # Request, response and stream events
+│   ├── assistant/
+│   │   ├── agent.py         # Answer generation, whole or step by step
+│   │   ├── models.py        # Gemini models
+│   │   ├── prompts.py       # Prompt loading and message building
+│   │   ├── routing.py       # Route and retrieval-mode classification
+│   │   ├── steps.py         # Progress reports
+│   │   └── types.py         # Types of the assistant and its errors
+│   ├── sources/
+│   │   ├── documents.py     # Qdrant storage and focused/broad retrieval
+│   │   ├── github.py        # Restricted read-only GitHub tools
+│   │   └── types.py         # Types shared with the layers above
 │   ├── core/config.py       # Application defaults and environment variables
-│   ├── agent.py             # Source orchestration and answer generation
-│   ├── routing.py           # Structured route and retrieval-mode classification
-│   ├── vector_db.py         # Qdrant storage and focused/broad retrieval
-│   ├── github_mcp.py        # Restricted read-only GitHub tools
-│   ├── ingest.py            # Offline knowledge ingestion command
-│   ├── custom_types.py      # Shared Pydantic models
 │   ├── markdown_renderer.py # Safe response rendering
-│   ├── main.py              # FastAPI entry point
+│   ├── ingest.py            # Offline knowledge ingestion command
 │   └── templates/index.html
 ├── knowledge/               # Private source documents; ignored by Git
 ├── docs/design/             # The approved design as a single page
@@ -105,6 +114,8 @@ in `public/js/`; the template gives each of them the app version, so raise `VERS
 │   └── SYSTEM_PROMPT.md
 └── pyproject.toml
 ```
+
+Imports between the packages in `app/` go one way: `api` → `assistant` → `sources` → `core`.
 
 ## Local Setup
 
