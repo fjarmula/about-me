@@ -8,13 +8,14 @@ skills, and projects using verified personal documents and read-only GitHub data
 
 ## Features
 
-- Responsive chat interface built with Jinja2, CSS, and vanilla JavaScript
+- A portrait of 38,000 dots that turns into the assistant's layers, a shape for the
+  answer, or a timeline, built with Jinja2, CSS, WebGL, and vanilla JavaScript
 - Gemini-powered structured routing and grounded responses
 - Qdrant retrieval over PDF, Markdown, and plain-text knowledge files
 - Focused similarity search for specific questions
 - Broad MMR retrieval for lists, overviews, coursework, skills, and project summaries
 - Read-only GitHub MCP integration for repositories, code, dependencies, and activity
-- Markdown response rendering with source badges
+- Markdown response rendering with a line that says where the answer came from
 - Lazy AI imports for faster serverless page loads
 - Local Qdrant storage during development and hosted Qdrant in production
 
@@ -38,8 +39,30 @@ Profile and combined routes also receive a retrieval mode:
 - `focused` uses top-k similarity search for a specific fact.
 - `broad` uses Maximum Marginal Relevance to retrieve a more diverse context.
 
-Source badges are shown only when information from that source contributes to the
-answer.
+The line under an answer names a source only when information from it contributes to
+the answer.
+
+## The Page
+
+The same dots show four things: the portrait, the assistant taken apart (router,
+documents and GitHub), a shape for a few known topics, and the timeline that appears on
+scroll. The approved design is kept as a single file in
+[`docs/design/portrait-timeline.html`](docs/design/portrait-timeline.html).
+
+There is no build step. `public/chat.js` runs the conversation and imports the modules
+in `public/js/`; the template gives each of them the app version, so raise `VERSION` in
+`app/core/config.py` when a file in `public/` changes.
+
+- The page reads `POST /chat/stream` and moves the dots as each step is reported. If
+  the endpoint is missing, it uses `POST /chat` and shows only the sources the answer
+  names. An answer is always shown as soon as it arrives; the dots catch up.
+- To change the timeline, edit the list in `app/templates/index.html`. `data-time` is
+  the distance from now and `data-x` runs from physics (left) to software (right); keep
+  `data-x` smaller than `data-time`, so that the step stays inside the cone.
+- `public/portrait-tone.png` is the portrait as a tone map: grey is empty, lighter is
+  shirt, darker is face and hair.
+- The fonts are self-hosted subsets under the SIL Open Font License; see
+  [`public/fonts/LICENSE.txt`](public/fonts/LICENSE.txt).
 
 ## Technology Stack
 
@@ -69,7 +92,12 @@ answer.
 │   ├── main.py              # FastAPI entry point
 │   └── templates/index.html
 ├── knowledge/               # Private source documents; ignored by Git
-├── public/                  # CSS, JavaScript, and app icons
+├── docs/design/             # The approved design as a single page
+├── public/
+│   ├── chat.js              # The conversation, the question field and the scroll
+│   ├── js/                  # Dots, shapes, layers, timeline and the server client
+│   ├── fonts/               # Self-hosted fonts and their licence
+│   └── styles.css
 ├── tests/                   # Offline unit tests
 ├── prompts/
 │   ├── ROUTER_PROMPT.md
@@ -172,7 +200,7 @@ discovery, deterministic IDs, quota retries, and collection replacement safety.
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| `GET` | `/` | Render the chat application |
+| `GET` | `/` | Render the page |
 | `POST` | `/chat` | Submit a message and recent conversation history |
 | `POST` | `/chat/stream` | Same request, but each step is reported as it happens |
 | `GET` | `/docs` | Open the generated Swagger UI |
@@ -239,6 +267,6 @@ the agent integrations initialize.
 
 - `.env`, knowledge documents, and local Qdrant data are excluded by `.gitignore`.
 - Retrieved filenames are retained internally for future citations but are not exposed
-  by the current source badges.
+  on the page.
 - Repository content and document text are treated as untrusted evidence and cannot
   override the assistant's system instructions.
