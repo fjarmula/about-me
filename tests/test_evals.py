@@ -243,7 +243,7 @@ class QuestionTests(unittest.TestCase):
         cases = {
             "who-is": (
                 "Filip studies Computer Physics at AGH and is an intern at Cisco.",
-                "Filip is a Computer Science student at AGH and an intern at Cisco.",
+                "Filip is a student in Applied Computer Science at AGH and an intern at Cisco.",
             ),
             "polish-who": (
                 "Filip studiuje fizykę komputerową na AGH i jest na stażu w Cisco.",
@@ -254,7 +254,7 @@ class QuestionTests(unittest.TestCase):
             with self.subTest(name):
                 for reply, expected in (
                     (true, []),
-                    (invented, ["states no wrong subject"]),
+                    (invented, ["names his subject", "states no wrong subject"]),
                 ):
                     checks = check_answer(questions[name], make_answer(reply), FACTS)
                     failed = [check.name for check in checks if not check.passed]
