@@ -53,6 +53,8 @@ _CLOSERS = {"$": "$", "$$": "$$", r"\(": r"\)", r"\[": r"\]"}
 _blank_line = re.compile(r"\n[ \t]*\n")
 _math_sign = re.compile(r"[\\^_={}<>+]")
 _word_in_prose = re.compile(r"(?:^|\s)[A-Za-z]{2,}\s|\s[A-Za-z]{2,}(?:\s|$)")
+# Models also escape plain brackets, as in "\\[1\\]" or "\\[sic\\]".
+_bracketed_note = re.compile(r"\d+|[A-Za-z]{2,}")
 _word_suffix = re.compile(r"(?:th|s)\b")
 _protected_start = re.compile(r"`+|\$|\\.", re.DOTALL)
 
@@ -87,7 +89,10 @@ def _find_formula(text: str, start: int) -> Formula | None:
 
     end = close + len(closer)
     latex = text[begin:close]
-    if not latex.strip() or "`" in latex:
+    # Code and links are never part of a formula.
+    if not latex.strip() or "`" in latex or "://" in latex:
+        return None
+    if opener == r"\[" and _bracketed_note.fullmatch(latex):
         return None
     if not display and _blank_line.search(latex):
         return None
