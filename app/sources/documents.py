@@ -6,6 +6,7 @@ import time
 from collections.abc import Callable, Sequence
 from functools import lru_cache
 from pathlib import Path
+from uuid import uuid4
 
 from langchain_core.documents import Document
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
@@ -117,10 +118,32 @@ def replace_documents(documents: list[Document], ids: list[str]) -> None:
         raise ValueError("Every document must have one vector and one ID.")
 
     client = get_qdrant_client()
-    collection = config.VECTOR_DB_COLLECTION
-    if client.collection_exists(collection):
-        client.delete_collection(collection)
+    alias = config.VECTOR_DB_COLLECTION
+    collection = f"{alias}_{uuid4().hex}"
+    try:
+        upload_collection(client, collection, documents, ids, vectors)
+        replaced = next(
+            (
+                item.collection_name
+                for item in client.get_aliases().aliases
+                if item.alias_name == alias
+            ),
+            None,
+        )
+    except BaseException:
+        discard_collection(client, collection)
+        raise
 
+    switch_alias(client, alias, collection, replaced)
+
+
+def upload_collection(
+    client: QdrantClient,
+    collection: str,
+    documents: list[Document],
+    ids: list[str],
+    vectors: list[list[float]],
+) -> None:
     client.create_collection(
         collection_name=collection,
         vectors_config=models.VectorParams(
@@ -143,6 +166,62 @@ def replace_documents(documents: list[Document], ids: list[str]) -> None:
         ),
         wait=True,
     )
+    count = client.count(collection_name=collection, exact=True).count
+    # Equal chunks share an ID and are stored as one point.
+    uploaded = len(set(ids))
+    if count != uploaded:
+        raise RuntimeError(f"Uploaded {uploaded} points, but found {count}.")
+
+
+def discard_collection(client: QdrantClient, collection: str) -> None:
+    """Delete an unused collection without hiding the error that led here."""
+    try:
+        client.delete_collection(collection)
+    except Exception:
+        logger.warning("Could not delete collection %s", collection, exc_info=True)
+
+
+def switch_alias(
+    client: QdrantClient,
+    alias: str,
+    collection: str,
+    replaced: str | None,
+) -> None:
+    """Point the alias at the new collection and delete the one it replaced.
+
+    From here on the new collection is never deleted: after an error it may
+    already be in use, or be the only copy of the notes.
+    """
+    operations: list[models.AliasOperations] = []
+    if replaced:
+        operations.append(
+            models.DeleteAliasOperation(
+                delete_alias=models.DeleteAlias(alias_name=alias)
+            )
+        )
+    operations.append(
+        models.CreateAliasOperation(
+            create_alias=models.CreateAlias(
+                collection_name=collection, alias_name=alias
+            )
+        )
+    )
+
+    try:
+        # An older version stored the notes in a collection with the alias's name.
+        # It has to go before the alias can be made, which happens only once.
+        if not replaced and client.collection_exists(alias):
+            client.delete_collection(alias)
+        client.update_collection_aliases(change_aliases_operations=operations)
+    except Exception:
+        logger.error(
+            "Could not switch to the new notes. They are kept in %s; run again.",
+            collection,
+        )
+        raise
+
+    if replaced:
+        discard_collection(client, replaced)
 
 
 def retrieve_context(
@@ -170,22 +249,26 @@ def retrieve_context(
 async def retrieve_documents(
     message: str,
     mode: RetrievalMode,
-) -> list[Document]:
+) -> list[Document] | None:
+    """Return the matching documents, or None when they could not be read."""
     try:
-        return await asyncio.to_thread(retrieve_context, message, mode)
+        async with asyncio.timeout(config.DOCUMENTS_TIMEOUT):
+            # A thread cannot be stopped. After the limit its result is dropped.
+            return await asyncio.to_thread(retrieve_context, message, mode)
     except Exception:
         logger.exception("Could not retrieve document context")
-        return []
+        return None
 
 
 async def read_documents(
     message: str,
     mode: RetrievalMode,
     report: Callable[[SourceEvent], None],
-) -> list[Document]:
+) -> list[Document] | None:
     if not is_vector_db_configured():
         return []
     report(SourceEvent(kind="documents", state="reading"))
-    documents = await retrieve_documents(message, mode)
-    report(SourceEvent(kind="documents", state="done"))
-    return documents
+    try:
+        return await retrieve_documents(message, mode)
+    finally:
+        report(SourceEvent(kind="documents", state="done"))

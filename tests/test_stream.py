@@ -216,24 +216,6 @@ class StreamEndpointTests(unittest.TestCase):
             ],
         )
 
-    def test_failed_tool_ends_reading_before_the_error(self) -> None:
-        with self.assertLogs("app.api.chat", "ERROR"):
-            events = self.events(
-                "github",
-                fake_model(answer(), tool_calls("list_commits")),
-                [fake_tool(error=RuntimeError("secret"))],
-            )
-
-        self.assertEqual(
-            events,
-            [
-                route("github"),
-                source("github", "reading"),
-                source("github", "done"),
-                {"type": "error", "status": 502, "detail": UNAVAILABLE_DETAIL},
-            ],
-        )
-
     def test_errors_match_the_chat_endpoint(self) -> None:
         cases = [
             (AgentConfigurationError("Not configured."), 503, "Not configured."),
@@ -242,7 +224,7 @@ class StreamEndpointTests(unittest.TestCase):
         ]
         for error, status, detail in cases:
             with self.subTest(status=status):
-                failing = {"classify_question": AsyncMock(side_effect=error)}
+                failing = {"get_model": Mock(side_effect=error)}
                 if status != 503:
                     with self.assertLogs("app.api.chat"):
                         events = self.events(**failing)

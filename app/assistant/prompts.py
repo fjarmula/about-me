@@ -27,6 +27,7 @@ def build_messages(
     history: list[ChatMessage],
     documents: list[Document],
     retrieval_mode: RetrievalMode,
+    unavailable: tuple[str, ...] = (),
 ) -> list[dict[str, str]]:
     context = format_context(documents)
     if context:
@@ -41,8 +42,18 @@ def build_messages(
         )
     else:
         content = question
+    if unavailable:
+        notes = "\n".join(
+            f"{name} could not be read just now. Say so briefly if the answer "
+            "needs it; do not say that the information does not exist."
+            for name in unavailable
+        )
+        if not context:
+            content = f"Question:\n{question}"
+        content = f"{notes}\n\n{content}"
+    limit = config.HISTORY_ITEM_CHARACTERS
     return [
-        *(message.model_dump() for message in history),
+        *({"role": item.role, "content": item.content[:limit]} for item in history),
         {"role": "user", "content": content},
     ]
 
