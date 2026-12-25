@@ -319,9 +319,9 @@ The GitHub integration is intentionally constrained:
 - Drops search results from any other repository.
 - Does not expose issue, pull-request, workflow, or repository mutation tools.
 
-Use a fine-grained, read-only GitHub personal access token with a lifetime of at most
-366 days: the organisation of the shared projects refuses older ones, which leaves only
-code search working for them. Forks should update `GITHUB_USERNAME` and
+Use a fine-grained, read-only GitHub personal access token. The `eigen-devs`
+organisation only accepts tokens that last at most 366 days; with a longer one, only
+code search works for the shared projects. Forks should update `GITHUB_USERNAME` and
 `SHARED_REPOSITORIES` in `app/core/config.py`.
 
 ## Deploy to Vercel
