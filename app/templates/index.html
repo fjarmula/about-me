@@ -42,51 +42,13 @@
           data-tone="/portrait-tone.png?v={{ app_version }}"
         ></canvas>
 
-        {# Newest first. data-time is the distance from now, data-x runs from physics to software. #}
-        <ol id="steps" class="fade gone" aria-label="Timeline">
-          <li data-x="-0.13" data-time="0.2" data-title="Higgs hybrid" data-date="Dec 2026">
-            <span class="tag">atlas-higgs-hybrid<small>Dec 2026</small></span>
-            <p class="detail">Expert rules, a neural network and human review look for Higgs bosons in ATLAS open data.</p>
-          </li>
-          <li data-x="0.03" data-time="0.34" data-title="Cisco" data-date="since Nov 2026" data-now>
-            <span class="tag">Cisco<small>Engineer Intern, Nov 2026</small></span>
-            <p class="detail">Software Engineer Intern.</p>
-          </li>
-          <li data-x="0.1" data-time="0.47" data-title="Transformer from scratch" data-date="Jul 2026">
-            <span class="tag">character-level-transformer<small>Jul 2026</small></span>
-            <p class="detail">A language model that writes one character at a time, built from scratch in PyTorch.</p>
-          </li>
-          <li data-x="-0.06" data-time="0.6" data-title="Kraków from satellites" data-date="Jun 2026" data-side="left">
-            <span class="tag">Kraków from satellites<small>Jun 2026</small></span>
-            <p class="detail">How the city and its greenery changed, read from Sentinel-2 images.</p>
-          </li>
-          <li data-x="0.3" data-time="0.71" data-title="Stem framework" data-date="Apr 2026">
-            <span class="tag">stem_framework<small>Apr 2026</small></span>
-            <p class="detail">A coding agent modelled on stem cells, which adapts to the environment it lands in.</p>
-          </li>
-          <li data-x="0.1" data-time="0.84" data-title="Graph routing" data-date="Feb 2026">
-            <span class="tag">dynamic_graph_routing<small>Feb 2026</small></span>
-            <p class="detail">Pathfinding with help from a bidirectional LSTM.</p>
-          </li>
-          <li data-x="-0.29" data-time="0.93" data-title="Computer Physics" data-date="" data-side="left">
-            <span class="tag">Computer Physics, AGH<small>degree expected 2028</small></span>
-            <p class="detail">Bachelor's degree at AGH in Kraków, expected in 2028.</p>
-          </li>
-        </ol>
-
-        <div id="layers" class="fade gone">
-          <p class="layer" data-layer="router"><b>Router</b><span></span></p>
-          <p class="layer" data-layer="documents"><b>Documents</b><span></span></p>
-          <p class="layer" data-layer="github"><b>GitHub</b><span></span></p>
-        </div>
-
         <div id="copy">
           <div class="words">
             <div id="talk" class="swap" role="region" aria-label="Conversation" tabindex="0">
               <div id="talk-inner">
                 <h1 id="name">Filip<br>Jarmuła</h1>
                 <p class="intro">Software Engineer Intern at Cisco. Studies Computer Physics at AGH in Kraków.</p>
-                <div id="turns" aria-live="polite" aria-relevant="additions"></div>
+                <div id="turns"></div>
               </div>
             </div>
             <div id="caption" class="swap off" aria-hidden="true">
@@ -95,11 +57,13 @@
               <p class="note swap"></p>
             </div>
           </div>
+          <p id="status" class="unseen" role="status"></p>
 
           <form id="ask">
             <textarea id="message" rows="1" maxlength="4000" placeholder="Ask about Filip" aria-label="Your question" enterkeyhint="send" required></textarea>
             <button id="send" type="submit">Ask</button>
           </form>
+          <noscript><p class="note setup">The assistant and the timeline need JavaScript.</p></noscript>
           {% if not chat_enabled -%}
           <p class="note setup">The assistant is not connected here, so questions will not get an answer.</p>
           {% endif -%}
@@ -112,6 +76,44 @@
             </div>
             <button type="button" id="apart" class="plain">Take the assistant apart</button>
           </div>
+        </div>
+
+        {# Newest first. data-time is the distance from now, data-x runs from physics to software. #}
+        <ol id="steps" class="fade gone" aria-label="Timeline">
+          <li data-x="-0.13" data-time="0.2" data-title="Higgs hybrid" data-date="Dec 2026">
+            <span class="tag">atlas-higgs-hybrid<small>Dec 2026</small></span>
+            <p class="unseen">Expert rules, a neural network and human review look for Higgs bosons in ATLAS open data.</p>
+          </li>
+          <li data-x="0.03" data-time="0.34" data-title="Cisco" data-date="since Nov 2026" data-now>
+            <span class="tag">Cisco<small>Engineer Intern, Nov 2026</small></span>
+            <p class="unseen">Software Engineer Intern.</p>
+          </li>
+          <li data-x="0.1" data-time="0.47" data-title="Transformer from scratch" data-date="Jul 2026">
+            <span class="tag">character-level-transformer<small>Jul 2026</small></span>
+            <p class="unseen">A language model that writes one character at a time, built from scratch in PyTorch.</p>
+          </li>
+          <li data-x="-0.06" data-time="0.6" data-title="Kraków from satellites" data-date="Jun 2026" data-side="left">
+            <span class="tag">Kraków from satellites<small>Jun 2026</small></span>
+            <p class="unseen">How the city and its greenery changed, read from Sentinel-2 images.</p>
+          </li>
+          <li data-x="0.3" data-time="0.71" data-title="Stem framework" data-date="Apr 2026">
+            <span class="tag">stem_framework<small>Apr 2026</small></span>
+            <p class="unseen">A coding agent modelled on stem cells, which adapts to the environment it lands in.</p>
+          </li>
+          <li data-x="0.1" data-time="0.84" data-title="Graph routing" data-date="Feb 2026">
+            <span class="tag">dynamic_graph_routing<small>Feb 2026</small></span>
+            <p class="unseen">Pathfinding with help from a bidirectional LSTM.</p>
+          </li>
+          <li data-x="-0.29" data-time="0.93" data-title="Computer Physics" data-date="" data-side="left">
+            <span class="tag">Computer Physics, AGH<small>degree expected 2028</small></span>
+            <p class="unseen">Bachelor's degree at AGH in Kraków, expected in 2028.</p>
+          </li>
+        </ol>
+
+        <div id="layers" class="fade gone">
+          <p class="layer" data-layer="router"><b>Router</b><span></span></p>
+          <p class="layer" data-layer="documents"><b>Documents</b><span></span></p>
+          <p class="layer" data-layer="github"><b>GitHub</b><span></span></p>
         </div>
 
         <p id="hint" class="fade">Scroll for his timeline ↓</p>

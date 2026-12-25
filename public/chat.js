@@ -18,11 +18,12 @@ const form = find("#ask");
 const input = find("#message");
 const askButton = find("#send");
 const apartButton = find("#apart");
+const status = find("#status");
 const ideas = document.querySelectorAll("#ideas button");
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const narrow = matchMedia(
-  "(max-width: 759px), (max-width: 899px) and (orientation: portrait)",
+  "(max-width: 759px) and (max-aspect-ratio: 13/10), (max-width: 899px) and (orientation: portrait)",
 );
 const touch = matchMedia("(hover: none)");
 
@@ -88,6 +89,24 @@ function sourceLine(sources) {
     : "Answered without his documents or GitHub";
 }
 
+/** Screen readers hear one text per question instead of every step of it. */
+function announce(text) {
+  status.textContent = text;
+  clearTimeout(status.clearing);
+  // Later it would only be a second copy of what the page says.
+  status.clearing = setTimeout(() => (status.textContent = ""), 5000);
+}
+
+/** What is wider than the column can be scrolled with the keyboard too. */
+function reachWide(turn) {
+  for (const box of turn.querySelectorAll(".formula, pre")) {
+    if (box.scrollWidth <= box.clientWidth) continue;
+    box.tabIndex = 0;
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", box.matches("pre") ? "Code" : "Formula");
+  }
+}
+
 function renderAnswer(turn, { reply, reply_html: html, sources = [] }) {
   const answer = element("div", "answer");
   answer.innerHTML = html;
@@ -96,7 +115,15 @@ function renderAnswer(turn, { reply, reply_html: html, sources = [] }) {
     link.target = "_blank";
     link.rel = "noopener noreferrer";
   }
-  turn.querySelector(".note").replaceWith(answer, element("p", "note", sourceLine(sources)));
+  // Safari does not scroll a formula by itself.
+  for (const formula of answer.querySelectorAll('math[display="block"]')) {
+    const scroller = element("div", "formula");
+    formula.replaceWith(scroller);
+    scroller.append(formula);
+  }
+  const source = sourceLine(sources);
+  turn.querySelector(".note").replaceWith(answer, element("p", "note", source));
+  announce(`${answer.textContent.trim()} ${source}.`);
 }
 
 function renderError(turn, question, detail) {
@@ -105,10 +132,13 @@ function renderError(turn, question, detail) {
   retry.addEventListener("click", () => {
     if (busy) return;
     turn.remove();
+    // The button that had the focus is gone.
+    talk.focus({ preventScroll: true });
     send(question);
   });
   turn.classList.add("failed");
   turn.querySelector(".note").replaceWith(element("p", "answer", detail), retry);
+  announce(detail);
 }
 
 const STATUS = {
@@ -141,7 +171,10 @@ async function follow(question, status) {
 function setBusy(isBusy) {
   busy = isBusy;
   document.body.classList.toggle("busy", isBusy);
-  for (const button of [askButton, apartButton, ...ideas]) button.disabled = isBusy;
+  // A really disabled button would lose the keyboard focus.
+  for (const button of [askButton, apartButton, ...ideas]) {
+    button.setAttribute("aria-disabled", isBusy);
+  }
 }
 
 async function send(question) {
@@ -158,6 +191,7 @@ async function send(question) {
     turns.append(turn);
     document.body.classList.add("talking");
   }, turn);
+  announce("Working on the answer.");
   stage?.ask();
 
   try {
@@ -165,6 +199,7 @@ async function send(question) {
       if (text) note.textContent = text;
     });
     updateTalk(() => renderAnswer(turn, answer), turn);
+    reachWide(turn);
     history.push(
       { role: "user", content: question },
       // The server accepts messages of at most this length.
@@ -217,13 +252,20 @@ for (const idea of ideas) {
 }
 
 // iOS lays the keyboard over the page, so the page is fitted into what is left.
+// On a phone held sideways that is room for the field alone.
+const CRAMPED = 150;
+let wasCramped = false;
 function fitKeyboard() {
-  const { height, offsetTop, scale } = window.visualViewport;
-  const covered = window.innerHeight - height;
+  const { height, pageTop, scale } = window.visualViewport;
+  // Not innerHeight, because in Safari it shrinks together with the visible part.
+  const covered = document.documentElement.clientHeight - height;
   const open = document.activeElement === input && scale === 1 && covered > 120;
+  const cramped = open && height < CRAMPED;
   document.body.classList.toggle("typing", open);
+  if (document.body.classList.toggle("cramped", cramped) !== wasCramped) resizeInput();
+  wasCramped = cramped;
   pin.style.height = open ? `${height}px` : "";
-  pin.style.transform = open && offsetTop ? `translateY(${offsetTop}px)` : "";
+  pin.style.transform = open && pageTop ? `translateY(${pageTop}px)` : "";
 }
 if (window.visualViewport) {
   window.visualViewport.addEventListener("resize", fitKeyboard);
@@ -245,6 +287,7 @@ function closeApart() {
 }
 
 apartButton.addEventListener("click", () => {
+  if (busy) return;
   page.scrollTop = 0;
   stage?.backToTop();
   if (apartNote.isConnected) {
@@ -254,6 +297,7 @@ apartButton.addEventListener("click", () => {
   }
   apartButton.textContent = "Put Filip back together";
   updateTalk(() => turns.append(apartNote), apartNote);
+  announce(apartNote.textContent);
   stage?.takeApart();
 });
 
@@ -309,7 +353,14 @@ tone.addEventListener("load", () => {
     calm,
     narrow: () => narrow.matches,
     textEdge: () => copy.offsetLeft + copy.offsetWidth,
+    // Not getBoundingClientRect, because the text may be gliding.
+    textTop: () => copy.offsetTop + find("#name").offsetTop,
+    safeRight: () => parseFloat(getComputedStyle(pin).getPropertyValue("--safe-right")) || 0,
   });
+  // Only now there is a timeline to scroll to.
+  document.body.classList.add("staged");
+  // The arrow keys and Page Down scroll what has the focus.
+  if (document.activeElement === document.body) page.focus({ preventScroll: true });
   stage.onProgress = showProgress;
   // A quick visitor may have asked before the portrait was loaded.
   if (busy) stage.ask();
