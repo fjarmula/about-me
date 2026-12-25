@@ -81,15 +81,24 @@ in `public/js/`; the template gives each of them the app version, so raise `VERS
 ```text
 .
 ├── app/
+│   ├── main.py              # FastAPI entry point, home page, static files
+│   ├── api/
+│   │   ├── chat.py          # /chat, /chat/stream and error mapping
+│   │   └── schemas.py       # Request, response and stream events
+│   ├── assistant/
+│   │   ├── agent.py         # Answer generation, whole or step by step
+│   │   ├── models.py        # Gemini models
+│   │   ├── prompts.py       # Prompt loading and message building
+│   │   ├── routing.py       # Route and retrieval-mode classification
+│   │   ├── steps.py         # Progress reports
+│   │   └── types.py         # Types of the assistant and its errors
+│   ├── sources/
+│   │   ├── documents.py     # Qdrant storage and focused/broad retrieval
+│   │   ├── github.py        # Restricted read-only GitHub tools
+│   │   └── types.py         # Types shared with the layers above
 │   ├── core/config.py       # Application defaults and environment variables
-│   ├── agent.py             # Source orchestration and answer generation
-│   ├── routing.py           # Structured route and retrieval-mode classification
-│   ├── vector_db.py         # Qdrant storage and focused/broad retrieval
-│   ├── github_mcp.py        # Restricted read-only GitHub tools
-│   ├── ingest.py            # Offline knowledge ingestion command
-│   ├── custom_types.py      # Shared Pydantic models
 │   ├── markdown_renderer.py # Safe response rendering
-│   ├── main.py              # FastAPI entry point
+│   ├── ingest.py            # Offline knowledge ingestion command
 │   └── templates/index.html
 ├── knowledge/               # Private source documents; ignored by Git
 ├── docs/design/             # The approved design as a single page
@@ -99,11 +108,14 @@ in `public/js/`; the template gives each of them the app version, so raise `VERS
 │   ├── fonts/               # Self-hosted fonts and their licence
 │   └── styles.css
 ├── tests/                   # Offline unit tests
+├── evals/                   # Real questions that measure the answers, run by hand
 ├── prompts/
 │   ├── ROUTER_PROMPT.md
 │   └── SYSTEM_PROMPT.md
 └── pyproject.toml
 ```
+
+Imports between the packages in `app/` go one way: `api` → `assistant` → `sources` → `core`.
 
 ## Local Setup
 
@@ -195,6 +207,39 @@ uv run python -m unittest discover
 
 Tests cover routing, focused and broad retrieval, ingestion metadata, Markdown
 discovery, deterministic IDs, quota retries, and collection replacement safety.
+
+## Measure the Answers
+
+Unit tests use a fake model, so they cannot tell whether the answers are good. `evals/`
+asks a running site the 33 questions in [`evals/questions.toml`](evals/questions.toml)
+three times each and reports on correctness, form, speed and which questions are
+unstable. Run it by hand, before and after a change to the assistant. It is not part of
+the automatic checks, because it uses quota that is shared with the live site.
+
+With the site running on port 5001:
+
+```bash
+uv run --env-file .env python -m evals --label "my change" --save evals/my-change --compare evals/baseline.json
+```
+
+This takes about five minutes, prints the report and writes `evals/my-change.md` and
+`evals/my-change.json`. [`evals/baseline.md`](evals/baseline.md) is the report before the
+answers were reworked.
+
+- `--url https://...` asks another address, such as a preview. For a protected Vercel
+  preview, set `VERCEL_AUTOMATION_BYPASS_SECRET`.
+- `--only study job --rounds 1` tries a few questions without spending much quota.
+- `--from evals/my-change.json` applies changed rules to saved answers without asking
+  again. Add `--rejudge` to judge them again too.
+
+Plain rules check facts, sources, length and language. Gemini judges only what rules
+cannot: whether an answer is direct, supported and useful, on the scale printed in every
+report. The model gives its reasons, but it is the same model that writes the answers and
+it varies, so read the answers behind a changed verdict before trusting it. Repository
+names and dates for "latest" and "this month" come from GitHub's public API at run time.
+
+Reports are public. Email addresses, phone numbers and links to repositories that are not
+public are removed before anything is saved, but read a report before committing it.
 
 ## API
 
