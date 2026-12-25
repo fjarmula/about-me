@@ -53,8 +53,8 @@ _CLOSERS = {"$": "$", "$$": "$$", r"\(": r"\)", r"\[": r"\]"}
 _blank_line = re.compile(r"\n[ \t]*\n")
 _math_sign = re.compile(r"[\\^_={}<>+]")
 _word_in_prose = re.compile(r"(?:^|\s)[A-Za-z]{2,}\s|\s[A-Za-z]{2,}(?:\s|$)")
-# Models also escape plain brackets, as in "\\[1\\]" or "\\[sic\\]".
-_bracketed_note = re.compile(r"\d+|[A-Za-z]{2,}")
+# Models also escape plain brackets, as in "\[1, 2\]" or "\[sic\]".
+_bracketed_note = re.compile(r"\d+(?:(?:, ?|[-–])\d+)*|[A-Za-z]{2,}")
 _word_suffix = re.compile(r"(?:th|s)\b")
 _protected_start = re.compile(r"`+|\$|\\.", re.DOTALL)
 

@@ -81,7 +81,8 @@ class FormulaTests(unittest.TestCase):
         self.assertEqual(render_markdown(r"\(see below\)"), "<p>(see below)</p>\n")
         self.assertNoFormula(r"\\(x\\)")
         self.assertEqual(
-            render_markdown(r"see \[1\] and \[sic\]"), "<p>see [1] and [sic]</p>\n"
+            render_markdown(r"see \[1, 2\] and \[sic\]"),
+            "<p>see [1, 2] and [sic]</p>\n",
         )
 
     def test_link_with_price_stays_a_link(self) -> None:
