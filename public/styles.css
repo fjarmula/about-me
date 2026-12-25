@@ -1,417 +1,303 @@
+@font-face {
+  font-family: "Portrait";
+  src: url("/fonts/portrait-display.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("/fonts/nunito-sans.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+/* Three characters, used only as shapes made of dots. */
+@font-face {
+  font-family: "STIX Shapes";
+  src: url("/fonts/stix-shapes.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 700;
+}
+
 :root {
   color-scheme: light;
-  --bg: #f3f3ef;
-  --panel: #fbfbf8;
-  --surface: #fff;
-  --surface-soft: #f5f5f1;
-  --line: #e6e6df;
-  --line-strong: #d8d8d0;
-  --text: #20231f;
-  --muted: #71756e;
-  --subtle: #9a9e96;
-  --accent: #425c4b;
-  --accent-soft: #e9efe9;
-  --green: #4f745a;
-  --danger: #a94d4d
+  --stone: #9b9184;
+  --cream: #fbf6ea;
+  --brown: #231208;
+  --fern: #004e10;
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --display: 900 1em/.95 "Portrait", "Avenir Next Condensed", "Arial Narrow", sans-serif;
 }
 
 * { box-sizing: border-box }
-html { overflow-x: hidden }
-button,textarea { font: inherit; touch-action: manipulation }
+
+html, body { height: 100%; margin: 0; overflow: hidden }
 
 body {
-  margin: 0;
-  min-height: 100vh;
-  min-height: 100dvh;
-  overflow: hidden;
-  color: var(--text);
-  font-family: Inter,Geist,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-  background: var(--bg);
-  -webkit-font-smoothing: antialiased
+  font: 500 16px/1.5 "Nunito Sans", "Avenir Next", "Segoe UI", sans-serif;
+  color: var(--brown);
+  background: var(--stone);
+  -webkit-font-smoothing: antialiased;
 }
 
-.shell {
-  width: min(1440px,100%);
-  height: 100vh;
-  height: 100dvh;
-  margin: auto;
-  padding: 20px;
-  display: grid;
-  grid-template-columns: 340px minmax(0,1fr);
-  gap: 18px
+h1, h2, p, ol { margin: 0; padding: 0 }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px }
+
+button, textarea { font: inherit; color: inherit }
+
+button {
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 160ms var(--ease-out);
 }
 
-.identity-rail,.chat {
-  min-height: 0;
-  overflow: hidden;
-  background: var(--panel);
-  box-shadow: 0 1px 2px rgba(32,35,31,.03),0 12px 32px rgba(32,35,31,.04)
+button:active { transform: scale(.97) }
+button:disabled { cursor: default; transform: none }
+
+.plain {
+  padding: 6px 0;
+  background: none;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline 1px;
+  text-underline-offset: 4px;
 }
 
-.identity-rail {
-  padding: 30px;
+/* ---------- the scene ---------- */
+
+#page { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; outline: 0 }
+.track { height: 760% }
+#pin { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden }
+#portrait { position: absolute; inset: 0; width: 100%; height: 100% }
+
+.fade { transition: opacity 200ms ease }
+.gone { opacity: 0; pointer-events: none }
+
+.swap {
+  transition:
+    opacity 200ms var(--ease-out),
+    filter 200ms var(--ease-out),
+    transform 200ms var(--ease-out),
+    visibility 0s;
+}
+
+.swap.off {
+  opacity: 0;
+  visibility: hidden;
+  filter: blur(2px);
+  transform: translateY(6px);
+  transition-delay: 0s, 0s, 0s, 200ms;
+}
+
+#steps { list-style: none }
+#steps li { position: absolute; top: 0; left: 0 }
+
+.tag {
+  position: absolute;
+  top: -12px;
+  left: 14px;
+  padding: 3px 5px;
+  background: var(--stone);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  will-change: filter, opacity;
+}
+
+.tag small { display: block; font-size: 12.5px }
+.to-left .tag { right: 14px; left: auto; text-align: right }
+[data-now] .tag { top: -18px; left: 24px; font-size: 24px }
+
+/* The page shows these texts in the caption; here they are for screen readers. */
+.detail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+.layer { position: absolute; top: 0; left: 0; transition: opacity 200ms var(--ease-out) }
+.layer b { display: block; font: var(--display); font-size: 29px; line-height: 1 }
+.layer span { display: block; max-width: 150px; margin-top: 3px; font-size: 14.5px; font-weight: 700; line-height: 1.25 }
+.layer.unused { opacity: .6 }
+
+#hint {
+  position: absolute;
+  right: 24px;
+  bottom: 22px;
+  padding: 2px 6px;
+  background: var(--stone);
+  font-weight: 700;
+}
+
+/* ---------- the text column ---------- */
+
+#copy {
+  position: absolute;
+  top: clamp(18px, 5vh, 48px);
+  bottom: clamp(18px, 5vh, 48px);
+  left: clamp(20px, 5vw, 72px);
+  width: min(480px, calc(100% - 40px));
   display: flex;
   flex-direction: column;
-  border-radius: 22px
+  justify-content: flex-end;
+  /* Lets the page scroll and the dots react between the texts. */
+  pointer-events: none;
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  color: inherit;
-  text-decoration: none
+#copy > * { pointer-events: auto }
+
+.words { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); align-items: end }
+.words > * { grid-area: 1 / 1; min-width: 0 }
+
+/* A little wider than the column, because the name may be. */
+#talk {
+  max-height: 100%;
+  margin: 0 -24px 0 -12px;
+  padding: 0 24px 0 12px;
+  overflow: hidden auto;
+  scrollbar-width: none;
 }
 
-.brand>span:last-child,.rail-footer>span:last-child { display: grid; gap: 3px }
-.brand b { font-size: 14px; font-weight: 650; letter-spacing: -.01em }
-.brand small,.rail-footer small { color: var(--muted); font-size: 11px; line-height: 1.4 }
+#talk::-webkit-scrollbar { display: none }
+#talk:focus-visible { outline-offset: -3px }
 
-.mark {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 13px;
-  color: #fff;
-  background: var(--text);
-  box-shadow: 0 4px 12px rgba(32,35,31,.12);
-  font-size: 12px;
-  font-weight: 700
+#talk {
+  --above: 0px;
+  --below: 0px;
+  mask-image: linear-gradient(transparent, #000 var(--above), #000 calc(100% - var(--below)), transparent);
 }
 
-.rail-intro { margin-top: clamp(64px,10vh,112px) }
-.intro-label,.welcome-label { margin: 0; color: var(--accent); font-size: 12px; font-weight: 600 }
+#talk.more-above { --above: 36px }
+#talk.more-below { --below: 36px }
 
-.rail-intro h1 {
-  margin: 13px 0 19px;
-  font-size: clamp(31px,2.5vw,42px);
-  font-weight: 530;
-  line-height: 1.08;
-  letter-spacing: -.045em
+h1 {
+  margin: 0 0 .24em -.03em;
+  font: var(--display);
+  font-size: clamp(44px, min(11.2vw, 18vh), 168px);
+  line-height: .9;
+  letter-spacing: -.022em;
 }
 
-.rail-intro h1 em { color: var(--accent); font-style: normal }
-.rail-intro>p:last-child { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.75 }
-.knowledge-panel { margin-top: auto }
-.knowledge-panel>p { margin: 0 0 12px 2px; color: var(--muted); font-size: 12px; font-weight: 600 }
+.intro, .turn { min-height: 152px }
+.intro, .answer { font-size: 19px; line-height: 1.42; text-wrap: pretty }
+.started .intro { display: none }
+.turn + .turn { margin-top: 30px }
 
-.knowledge-card {
-  margin-top: 7px;
-  padding: 12px 10px;
-  display: grid;
-  grid-template-columns: auto minmax(0,1fr) auto;
-  align-items: center;
-  gap: 11px;
-  border-radius: 13px;
-  color: var(--subtle)
+.question { margin-bottom: 3px; font-size: 16px; font-weight: 800; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere }
+.question + .note { font-weight: 500 }
+.note { margin: 6px 0 14px; font-size: 15px; font-weight: 800 }
+.failed .answer { margin-bottom: 4px }
+
+.busy .turn:last-child .note::after { content: "…" }
+
+/* ---------- answers of any length ---------- */
+
+.answer { overflow-wrap: anywhere }
+.answer.long { font-size: 17px; line-height: 1.5 }
+.answer > * { margin: 0 0 .7em }
+.answer > :last-child { margin-bottom: 0 }
+
+.answer :is(h1, h2, h3, h4) {
+  margin: 1.1em 0 .3em;
+  font: 800 1em/1.3 "Nunito Sans", sans-serif;
+  letter-spacing: 0;
 }
 
-.knowledge-card.active { color: var(--text); background: var(--surface-soft) }
-.knowledge-card>span:nth-child(2) { min-width: 0; display: grid; gap: 3px }
-.knowledge-card b { font-size: 12px; font-weight: 600 }
+.answer > :first-child { margin-top: 0 }
+.answer :is(ul, ol) { padding-left: 1.25em }
+.answer li { margin: .35em 0 }
+.answer li > :is(p, ul, ol) { margin: 0 }
+.answer li::marker { font-weight: 800 }
+.answer :is(strong, b) { font-weight: 800 }
+.answer a { color: inherit; font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 3px }
 
-.knowledge-card small {
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 10px;
-  text-overflow: ellipsis;
-  white-space: nowrap
-}
+.answer code { padding: 0 .25em; background: rgb(251 246 234 / .45); font: .88em/1.4 ui-monospace, Menlo, Consolas, monospace }
 
-.knowledge-card i { width: 7px; height: 7px; border-radius: 50%; background: #c8cac4 }
-.knowledge-card.active i { background: var(--green) }
-
-.source-icon {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  color: var(--accent);
-  background: var(--surface);
-  font-size: 9px;
-  font-weight: 700
-}
-
-.rail-footer {
-  margin-top: 22px;
-  padding-top: 20px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border-top: 1px solid var(--line)
-}
-
-.rail-footer b { font-size: 11px; font-weight: 600 }
-.online-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(79,116,90,.09) }
-
-.chat {
-  min-width: 0;
-  display: grid;
-  grid-template-rows: auto minmax(0,1fr) auto;
-  border-radius: 22px
-}
-
-.chat-header {
-  min-height: 82px;
-  padding: 20px 28px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--line)
-}
-
-.chat-header>div:first-child { display: grid; gap: 4px }
-.chat-header h2 { margin: 0; font-size: 15px; font-weight: 620; letter-spacing: -.015em }
-.chat-header span { color: var(--muted); font-size: 11px }
-.privacy-note { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px }
-.privacy-note span { width: 6px; height: 6px; border-radius: 50%; background: var(--green) }
-
-.messages {
-  min-height: 0;
-  padding: 42px clamp(26px,5vw,78px);
-  overflow-y: auto;
-  scroll-behavior: smooth;
-  scrollbar-color: #d3d4ce transparent
-}
-
-.welcome {
-  height: 100%;
-  min-height: 420px;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  text-align: center
-}
-
-.orb {
-  width: 72px;
-  height: 72px;
-  margin-bottom: 25px;
-  display: grid;
-  place-items: center;
-  border-radius: 21px;
-  color: #fff;
-  background: var(--text);
-  box-shadow: 0 12px 30px rgba(32,35,31,.13)
-}
-
-.orb span { font-size: 14px; font-weight: 700 }
-
-.welcome h2 {
-  margin: 11px 0 0;
-  font-size: clamp(32px,4vw,50px);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -.05em
-}
-
-.welcome>p:not(.welcome-label) { max-width: 540px; margin: 17px auto 0; color: var(--muted); font-size: 13px; line-height: 1.7 }
-
-.suggestions {
-  width: min(660px,100%);
-  margin-top: 34px;
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 10px
-}
-
-.suggestions button {
-  min-width: 0;
-  min-height: 56px;
+.answer pre {
   padding: 12px 14px;
-  display: grid;
-  align-content: center;
-  gap: 4px;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  color: #4c504a;
-  background: var(--surface);
-  box-shadow: 0 1px 2px rgba(32,35,31,.025);
-  cursor: pointer;
-  font-size: 11px;
-  font-weight: 550;
-  text-align: left;
-  transition: border-color .18s ease,box-shadow .18s ease,transform .18s ease
+  overflow-x: auto;
+  color: var(--cream);
+  background: var(--brown);
+  font-size: .92em;
 }
 
-.suggestions button span { color: var(--subtle); font-size: 9px; font-weight: 500 }
-.suggestions button:hover { border-color: var(--line-strong); box-shadow: 0 6px 18px rgba(32,35,31,.06); transform: translateY(-1px) }
+.answer pre code { padding: 0; color: inherit; background: none }
+.answer blockquote { padding-left: 14px; border-left: 3px solid currentColor }
+.answer hr { border: 0; border-top: 2px solid currentColor }
+.answer img { max-width: 100% }
+/* The default font on macOS cannot stretch brackets. */
+.answer math { font-family: "STIX Two Math", "Cambria Math", "Noto Sans Math", math }
+.answer math[display="block"] { max-width: 100%; overflow: auto hidden }
 
-.message { display: flex; gap: 11px; margin-bottom: 24px; animation: enter .2s ease-out }
-.message.user { justify-content: flex-end }
-.message-content { min-width: 0; max-width: min(76ch,82%) }
-.user .message-content { display: flex; justify-content: flex-end }
+/* ---------- the timeline caption ---------- */
 
-.avatar {
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  color: #fff;
-  background: var(--text);
-  font-size: 9px;
-  font-weight: 700
-}
+#caption { min-height: 152px }
+#caption h2 { font: var(--display); font-size: clamp(42px, 4.7vw, 72px); letter-spacing: -.025em; margin-bottom: .3em; text-wrap: balance }
+#caption .answer { min-height: 4.3em }
 
-.bubble {
-  max-width: 100%;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: 5px 16px 16px;
-  color: #3c403a;
-  background: var(--surface);
-  font-size: 13px;
-  line-height: 1.68;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere
-}
+/* ---------- the question field ---------- */
 
-.user .bubble { border: 0; border-radius: 16px 16px 5px 16px; color: #fff; background: var(--accent); box-shadow: 0 7px 18px rgba(66,92,75,.12) }
-.response-sources { margin: 0 0 8px 2px; display: flex; flex-wrap: wrap; gap: 6px }
+#ask { display: flex; align-items: flex-end; gap: 8px }
 
-.source-tag {
-  padding: 4px 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--muted);
-  background: var(--surface);
-  font-size: 9px;
-  font-weight: 550
-}
-
-.source-tag:before { width: 5px; height: 5px; border-radius: 50%; background: var(--subtle); content: "" }
-.source-tag.documents:before { background: #748b75 }
-.source-tag.github:before { background: #687482 }
-.assistant .bubble { white-space: normal }
-.assistant .bubble>:first-child { margin-top: 0 }
-.assistant .bubble>:last-child { margin-bottom: 0 }
-.assistant .bubble p { margin: 0 0 12px }
-.assistant .bubble h1,.assistant .bubble h2,.assistant .bubble h3 { margin: 20px 0 9px; color: var(--text); font-size: 13px; font-weight: 650 }
-.assistant .bubble ul,.assistant .bubble ol { margin: 8px 0 14px; padding-left: 21px }
-.assistant .bubble li { margin: 7px 0 }
-.assistant .bubble li::marker { color: var(--accent) }
-.assistant .bubble strong { color: var(--text) }
-.assistant .bubble code { padding: 2px 5px; border-radius: 5px; color: #36513f; background: var(--accent-soft); font-size: .88em }
-.assistant .bubble pre { max-width: 100%; padding: 14px; overflow-x: auto; border-radius: 10px; color: #e8ece8; background: #292d29 }
-.assistant .bubble pre code { padding: 0; color: inherit; background: transparent }
-.assistant .bubble a { color: #365d45; font-weight: 600; text-underline-offset: 3px }
-.message.error .bubble { color: var(--danger); border-color: #ebcdcd; background: #fff7f7 }
-.activity { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 11px }
-.activity span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 1.4s infinite }
-
-.composer-wrap { padding: 0 clamp(20px,4vw,52px) 20px }
-
-.composer {
-  padding: 7px 7px 7px 17px;
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: 17px;
-  background: var(--surface);
-  box-shadow: 0 8px 24px rgba(32,35,31,.07);
-  transition: border-color .18s ease,box-shadow .18s ease
-}
-
-.composer:focus-within { border-color: #9ba99d; box-shadow: 0 0 0 4px rgba(66,92,75,.07),0 8px 24px rgba(32,35,31,.06) }
-
-textarea {
-  width: 100%;
-  max-height: 150px;
-  min-height: 42px;
-  padding: 10px 0;
+#message {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  max-height: 140px;
+  padding: 10px 14px;
   resize: none;
-  border: 0;
-  outline: 0;
-  color: var(--text);
-  background: transparent;
-  font-size: 13px
-}
-
-textarea::placeholder { color: var(--subtle) }
-
-.send {
-  flex: 0 0 42px;
-  width: 42px;
-  height: 42px;
-  border: 0;
-  border-radius: 12px;
-  color: #fff;
-  background: var(--text);
-  cursor: pointer;
-  font-size: 18px;
-  transition: opacity .18s ease,transform .18s ease
-}
-
-.send:hover { opacity: .86; transform: translateY(-1px) }
-.send:active { transform: scale(.96) }
-.send:disabled { opacity: .35; cursor: not-allowed; transform: none }
-.composer-meta { margin: 9px 3px 0; display: flex; gap: 14px; color: var(--subtle); font-size: 9px }
-.model-label { margin-left: auto; color: #aaada6 }
-
-@keyframes enter { from { opacity: 0; transform: translateY(6px) } }
-@keyframes pulse { 50% { opacity: .35; transform: scale(.8) } }
-
-@media(max-width:900px) {
-.shell { padding: 0; grid-template-columns: 1fr; grid-template-rows: auto minmax(0,1fr); gap: 0 }
-.identity-rail {
-  min-height: 68px;
-  padding: max(12px,env(safe-area-inset-top)) max(15px,env(safe-area-inset-right)) 12px max(15px,env(safe-area-inset-left));
-  flex-direction: row;
-  align-items: center;
-  border: 0;
-  border-bottom: 1px solid var(--line);
+  border: 2px solid currentColor;
   border-radius: 0;
-  box-shadow: none
-}
-.rail-intro,.knowledge-panel { display: none }
-.rail-footer { margin: 0 0 0 auto; padding: 0; border: 0 }
-.rail-footer small { display: none }
-.chat { border: 0; border-radius: 0; box-shadow: none }
+  background: var(--stone);
+  font-size: 16px; /* smaller text makes iOS zoom in */
 }
 
-@media(max-width:620px) {
-.chat-header { display: none }
-.identity-rail { min-height: 60px }
-.mark { width: 38px; height: 38px; border-radius: 11px }
-.brand small { display: none }
-.rail-footer { gap: 7px }
-.messages { padding: 22px 12px 120px }
-.welcome { min-height: 0; align-content: center }
-.orb { width: 64px; height: 64px; margin-bottom: 19px; border-radius: 19px }
-.welcome h2 { font-size: clamp(29px,9vw,38px) }
-.welcome>p:not(.welcome-label) { font-size: 13px }
-.suggestions { margin-top: 24px; grid-template-columns: 1fr }
-.suggestions button { min-height: 48px; font-size: 11px }
-.message { gap: 8px; margin-bottom: 18px }
-.message-content { max-width: 92% }
-.assistant .message-content { max-width: calc(100% - 39px) }
-.avatar { flex-basis: 30px; width: 30px; height: 30px }
-.bubble { padding: 12px 13px; font-size: 14px; line-height: 1.6 }
-.composer-wrap {
-  position: fixed;
-  z-index: 20;
-  right: 0;
-  bottom: var(--keyboard-offset,0px);
-  left: 0;
-  padding: 0 max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
-  background: linear-gradient(to bottom,rgba(243,243,239,0),var(--bg) 18px)
-}
-.composer { padding-left: 14px }
-textarea { font-size: 16px }
-.send { flex-basis: 44px; width: 44px; height: 44px }
-.composer-meta span:not(.model-label) { display: none }
-.model-label { width: 100%; margin-left: 0; text-align: center }
+#message::placeholder { color: inherit; opacity: .78 }
+
+#send { height: 48px; padding: 0 20px; color: var(--cream); background: var(--fern); font-weight: 700 }
+.setup { margin: 8px 0 0 }
+#ideas { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 8px }
+.busy .extras, .busy #send { opacity: .6 }
+
+@media (hover: hover) and (pointer: fine) {
+  .plain:enabled:hover, .answer a:hover { text-decoration-thickness: 3px }
 }
 
-@media(prefers-reduced-motion:reduce) {
-* { scroll-behavior: auto!important; animation: none!important }
+/* ---------- phones, and tablets held upright ---------- */
+
+@media (max-width: 759px), (max-width: 899px) and (orientation: portrait) {
+  #copy { top: 45% }
+  h1 { font-size: 66px }
+  .intro, .answer { font-size: 16.5px }
+  .answer.long { font-size: 16px }
+  .intro, .turn, #caption { min-height: 100px }
+  .note { margin-bottom: 8px; font-size: 14px }
+  #hint, .talking h1 { display: none }
+
+  /* The picture keeps the upper part of the screen, the text the lower. */
+  .talking #copy { top: 46% }
+  #caption h2 { display: none }
+
+  #ideas { flex-wrap: nowrap }
+  #ideas .plain, #apart { flex: none; white-space: nowrap }
+  .extras { margin-right: -20px; padding-right: 20px; overflow-x: auto; scrollbar-width: none }
+  body:not(.talking) .extras { overflow: visible }
+  body:not(.talking) #ideas { margin-right: -20px; overflow-x: auto; scrollbar-width: none }
+  .talking .extras { display: flex; align-items: center; gap: 18px }
+  .typing .extras { display: none }
+
+  .layer b { font-size: 21px }
+  .layer span { max-width: 118px; font-size: 12.5px }
+  .tag { font-size: 13px }
+  .tag small { font-size: 12px }
+  [data-now] .tag { top: -14px; font-size: 18px }
+}
+
+@media (max-height: 520px) {
+  #ideas { display: none }
+  .intro, .turn, #caption { min-height: 0 }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swap, button { transition-duration: 1ms }
+  .swap.off { filter: none; transform: none }
 }
