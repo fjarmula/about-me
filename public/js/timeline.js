@@ -5,6 +5,13 @@ import { ACCENT_START, COUNT, DARK_START, clamp, gaussian, smooth } from "./rand
 const CONE_LENGTH = 1.25;
 const CLOUD = 0.085; // how far the dots of a step ahead are spread
 
+// The scroll is measured in screens, so that a step takes as long to pass
+// however many there are.
+const FIRST_STEP = 2.5; // where the path starts to grow
+const PER_STEP = 0.54;
+const AFTER_LAST = 0.33;
+const EDGE = 13; // a little over the least room of 12 px, which rounding can eat
+
 export class Timeline {
   constructor(list) {
     this.list = list;
@@ -23,6 +30,11 @@ export class Timeline {
     this.arrival = new Float32Array(COUNT).fill(-1);
     this.spread = Float32Array.from({ length: COUNT * 2 }, gaussian);
     this.scatter();
+  }
+
+  /** How far the page scrolls. */
+  get screens() {
+    return FIRST_STEP + this.steps.length * PER_STEP + AFTER_LAST;
   }
 
   scatter() {
@@ -61,14 +73,16 @@ export class Timeline {
     }
   }
 
-  /** textEdge is where the text column ends on a wide screen. */
-  resize(width, height, narrow, textEdge) {
+  /**
+   * textEdge is where the text column ends on a wide screen. safeLeft is the
+   * notch area; the one on the right is already taken off the width.
+   */
+  resize(width, height, narrow, textEdge, safeLeft) {
     this.width = width;
     this.narrow = narrow;
-    this.left = narrow ? 0 : textEdge;
     this.y = height * (narrow ? 0.1 : 0.13);
     this.clearLeft = Math.max(width * 0.4, textEdge + 16);
-    const tiny = height < 600;
+    const tiny = height <= 700;
     this.clearBelow = height * (tiny ? 0.57 : 0.63);
     if (narrow) {
       this.scale = Math.min(height * (tiny ? 0.45 : 0.54), width);
@@ -82,25 +96,30 @@ export class Timeline {
     // The cone reaches the bottom of the screen at every scale.
     this.stretch = Math.max(1, (height * 1.05) / (this.scale * CONE_LENGTH));
 
-    for (const step of this.steps) {
+    const min = Math.max(narrow ? safeLeft : textEdge, safeLeft) + EDGE;
+    const max = width - EDGE;
+    this.steps.forEach((step, index) => {
       const x = this.x + step.x * this.scale;
       const y = this.y + step.time * this.scale;
       step.item.style.transform = `translate(${x}px, ${y}px)`;
-      const room = step.tag.offsetWidth + 18;
-      const fitsLeft = x - room > this.left;
-      const fitsRight = x + room < width;
-      const prefersLeft = step.item.dataset.side === "left";
-      step.item.classList.toggle(
-        "to-left",
-        prefersLeft ? fitsLeft || !fitsRight : !fitsRight && fitsLeft,
-      );
-    }
+      const gap = step.now ? 24 : 14; // between a step and its name, as in the stylesheet
+      const room = step.tag.offsetWidth + gap;
+      const fitsLeft = x - room >= min;
+      const fitsRight = x + room <= max;
+      // On a narrow screen neighbouring names would meet on the same side.
+      const prefersLeft = narrow ? index % 2 === 1 : step.item.dataset.side === "left";
+      const toLeft = prefersLeft ? fitsLeft || !fitsRight : !fitsRight && fitsLeft;
+      step.item.classList.toggle("to-left", toLeft);
+      // Where neither side has the room, the name moves in from the edge.
+      const over = toLeft ? min - (x - room) : x + room - max;
+      step.tag.style.translate = over > 0 ? `${toLeft ? over : -over}px` : "";
+    });
   }
 
   /** The scroll rests at each step before it moves on to the next. */
-  scrollTo(progress, calm) {
+  scrollTo(screens, calm) {
     const count = this.steps.length;
-    const position = clamp((progress - 0.38) / 0.57) * count;
+    const position = clamp((screens - FIRST_STEP) / (count * PER_STEP)) * count;
     const whole = Math.floor(position);
     const share = smooth(Math.min(1, (position - whole) / 0.55));
     this.reached = Math.min(count, whole + (calm ? Math.round(share) : share));

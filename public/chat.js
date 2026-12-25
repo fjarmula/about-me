@@ -4,7 +4,7 @@ import { Stage } from "./js/stage.js";
 
 const HISTORY_LIMIT = 20;
 const MESSAGE_LIMIT = 4000;
-const TIMELINE_STARTS = 0.12;
+const TIMELINE_STARTS = 0.8; // screens scrolled
 
 const find = (selector) => document.querySelector(selector);
 const page = find("#page");
@@ -323,7 +323,7 @@ function showProgress(progress) {
   if (inTimeline && talk.contains(document.activeElement)) page.focus({ preventScroll: true });
   talk.inert = inTimeline;
   caption.classList.toggle("off", !inTimeline);
-  hint.classList.toggle("gone", progress > 0.02);
+  hint.classList.toggle("gone", progress > 0.13);
   if (!inTimeline) return;
   const { title, text, date } = stage.timeline.caption();
   swapText(caption.querySelector("h2"), title);
@@ -331,14 +331,8 @@ function showProgress(progress) {
   swapText(caption.querySelector(".note"), date);
 }
 
-page.addEventListener(
-  "scroll",
-  () => {
-    const length = page.scrollHeight - page.clientHeight;
-    stage?.scrollTo(length > 0 ? page.scrollTop / length : 0);
-  },
-  { passive: true },
-);
+const screensScrolled = () => page.scrollTop / (page.clientHeight || 1);
+page.addEventListener("scroll", () => stage?.scrollTo(screensScrolled()), { passive: true });
 page.addEventListener("pointermove", (event) => {
   if (event.pointerType === "mouse") stage?.dots.movePointer(event.clientX, event.clientY);
 });
@@ -357,6 +351,8 @@ function offsetIn(container, node) {
   return top;
 }
 
+const inset = (name) => parseFloat(getComputedStyle(pin).getPropertyValue(name)) || 0;
+
 const canvas = find("#portrait");
 const tone = new Image();
 tone.addEventListener("load", () => {
@@ -369,15 +365,17 @@ tone.addEventListener("load", () => {
     narrow: () => narrow.matches,
     textEdge: () => copy.offsetLeft + copy.offsetWidth,
     textTop: () => offsetIn(pin, find("#name")),
-    safeRight: () => parseFloat(getComputedStyle(pin).getPropertyValue("--safe-right")) || 0,
+    safeLeft: () => inset("--safe-left"),
+    safeRight: () => inset("--safe-right"),
   });
   // Only now there is a timeline to scroll to.
+  find(".track").style.setProperty("--screens", stage.timeline.screens);
   document.body.classList.add("staged");
   // The arrow keys and Page Down scroll what has the focus.
   if (document.activeElement === document.body) page.focus({ preventScroll: true });
   stage.onProgress = showProgress;
   // A quick visitor may have asked before the portrait was loaded.
   if (busy) stage.ask();
-  stage.scrollTo(page.scrollTop / (page.scrollHeight - page.clientHeight || 1));
+  stage.scrollTo(screensScrolled());
 });
 tone.src = canvas.dataset.tone;
