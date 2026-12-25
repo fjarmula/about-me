@@ -47,6 +47,7 @@ PUBLIC_DIR = APP_DIR.parent / "public"
 STATIC_DIR = PUBLIC_DIR / "static"
 templates = Jinja2Templates(directory=APP_DIR / "templates")
 
+
 @app.get("/", response_class=HTMLResponse)
 def read_root(request: Request):
     return templates.TemplateResponse(
@@ -116,6 +117,7 @@ async def stream_events(payload: ChatRequest) -> AsyncGenerator[ChatEvent]:
                 else:
                     yield step
     except Exception as exc:
+        logger.debug("Answer stream failed", exc_info=exc)
         error = to_http_error(exc)
         yield ErrorEvent(status=error.status_code, detail=error.detail)
 
