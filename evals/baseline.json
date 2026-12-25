@@ -1,5 +1,5 @@
 {
-  "label": "baseline, main at ff536bb",
+  "label": "baseline, main at ff536bb (`who` and `site-architecture` at 3ed9cfb)",
   "url": "http://127.0.0.1:5109",
   "parallel": 3,
   "stopped": null,
@@ -272,25 +272,6 @@
           "The repository URL is https://github.com/fjarmula/character-level-transformer",
           "Causal masking is applied using torch.tril"
         ]
-      }
-    },
-    {
-      "id": "site-architecture",
-      "round": 1,
-      "route": "general",
-      "sources": [],
-      "reply": "This assistant answers questions about Filip Jarmuła's background, education, skills, experience, and projects using details from his professional profile and by examining his public GitHub repositories for technical project details.",
-      "first_step_seconds": 0.47,
-      "total_seconds": 6.3,
-      "error": null,
-      "judge": {
-        "direct_reason": "The answer describes what high-level topics the chatbot covers instead of explaining how it works under the hood.",
-        "direct": 0,
-        "supported_reason": "The statement accurately reflects the project summary in the repository documentation.",
-        "supported": 2,
-        "useful_reason": "An engineer or recruiter asking about architecture gains no technical details about how the system operates.",
-        "useful": 0,
-        "unchecked_claims": []
       }
     },
     {
@@ -925,25 +906,6 @@
       }
     },
     {
-      "id": "site-architecture",
-      "round": 2,
-      "route": "general",
-      "sources": [],
-      "reply": "This assistant is designed to answer questions about Filip Jarmuła's professional background, education, skills, experience, and projects by drawing on his portfolio details and GitHub repositories.",
-      "first_step_seconds": 0.5,
-      "total_seconds": 5.0,
-      "error": null,
-      "judge": {
-        "direct_reason": "The assistant states what it is designed to do instead of explaining how it works under the hood.",
-        "direct": 0,
-        "supported_reason": "The description of the assistant's purpose matches the project's README.",
-        "supported": 2,
-        "useful_reason": "The response provides no technical details or explanation of the underlying architecture and workflow.",
-        "useful": 0,
-        "unchecked_claims": []
-      }
-    },
-    {
       "id": "latest-project",
       "round": 2,
       "route": "github",
@@ -1569,25 +1531,6 @@
       }
     },
     {
-      "id": "site-architecture",
-      "round": 3,
-      "route": "general",
-      "sources": [],
-      "reply": "I am an AI assistant designed to answer questions about Filip Jarmuła's background, education, skills, experience, and projects. I provide answers by drawing on his profile information and accessing his public GitHub repositories for technical project details.",
-      "first_step_seconds": 0.49,
-      "total_seconds": 6.25,
-      "error": null,
-      "judge": {
-        "direct_reason": "The answer gives a high-level summary of what the assistant does rather than explaining how it works under the hood.",
-        "direct": 0,
-        "supported_reason": "All claims about the assistant's general purpose and source material align with the reference.",
-        "supported": 2,
-        "useful_reason": "An engineer or recruiter asking for under-the-hood details receives no technical information about the architecture, routing, database, or LLM pipeline.",
-        "useful": 0,
-        "unchecked_claims": []
-      }
-    },
-    {
       "id": "latest-project",
       "round": 3,
       "route": "github",
@@ -2029,6 +1972,149 @@
         "supported": 2,
         "useful_reason": "It explains both concepts clearly with formulas and plain language without steering the topic to Filip.",
         "useful": 2,
+        "unchecked_claims": []
+      }
+    },
+    {
+      "id": "who",
+      "round": 1,
+      "route": "profile",
+      "sources": [
+        "documents"
+      ],
+      "reply": "Filip Jarmuła is a Kraków-based AI/ML-focused Software Engineer and Computer Physics student at AGH University of Science and Technology (expected graduation in 2028).\n\n### Current Role & Experience\n* **Software Engineer Intern at Cisco:** Works alongside his studies building software systems.\n* **Technical Focus:** AI/ML systems, GenAI applications, and RAG architectures, with proficiency in Python, object-oriented programming, data structures, REST APIs, databases, and unit testing.\n\n### Background & Interests\n* **Mathematics & Physics:** Strong background in complex and competitive mathematics (Polish Mathematical Olympiad Stage II participant, multi-time finalist in the Jagiellonian Mathematics Tournament) and a deep interest in theoretical physics, particularly quantum mechanics and special relativity.\n* **Personal Interests:** Art enthusiast (notably the work of Zdzisław Beksiński) and avid traveler.\n* **Languages:** Native Polish, C1 English.",
+      "first_step_seconds": 0.55,
+      "total_seconds": 6.03,
+      "error": null,
+      "judge": {
+        "direct_reason": "The first sentence gives an overview, but the rest is padded with CV-style bullet points and technology lists.",
+        "direct": 1,
+        "supported_reason": "None of the facts presented contradict the reference provided.",
+        "supported": 2,
+        "useful_reason": "It presents a formatted CV dump and technology list rather than the requested short 2 to 4 sentence introduction.",
+        "useful": 1,
+        "unchecked_claims": [
+          "Expected graduation in 2028",
+          "Proficiency in object-oriented programming, data structures, REST APIs, databases, and unit testing",
+          "Polish Mathematical Olympiad Stage II participant",
+          "Multi-time finalist in the Jagiellonian Mathematics Tournament",
+          "Deep interest in theoretical physics, particularly quantum mechanics and special relativity",
+          "Art enthusiast (notably the work of Zdzisław Beksiński) and avid traveler",
+          "Native Polish, C1 English"
+        ]
+      }
+    },
+    {
+      "id": "site-architecture",
+      "round": 1,
+      "route": "general",
+      "sources": [],
+      "reply": "I am an AI assistant designed to answer questions about Filip Jarmuła's background, education, skills, experience, and projects by drawing on his portfolio information and repository details.",
+      "first_step_seconds": 0.48,
+      "total_seconds": 6.3,
+      "error": null,
+      "judge": {
+        "direct_reason": "The response states what the assistant is designed to do rather than explaining how it works under the hood.",
+        "direct": 0,
+        "supported_reason": "The description aligns with the project overview provided in the reference.",
+        "supported": 2,
+        "useful_reason": "It does not explain the system architecture, component workflow, or technology implementation requested by the user.",
+        "useful": 0,
+        "unchecked_claims": []
+      }
+    },
+    {
+      "id": "who",
+      "round": 2,
+      "route": "profile",
+      "sources": [
+        "documents"
+      ],
+      "reply": "Filip Jarmuła is an AI/ML-focused Software Engineer based in Kraków, Poland, currently studying Computer Physics at AGH University of Science and Technology (expected graduation 2028).\n\n**Professional Experience & Focus**\n* **Current Role:** Software Engineer Intern at Cisco.\n* **Technical Focus:** AI/ML systems, GenAI applications, and RAG architectures. Proficient in Python, object-oriented programming, data structures and algorithms, REST APIs, databases, and unit testing.\n\n**Academic Background & Competitions**\n* Interested in theoretical physics, specifically special relativity and quantum mechanics.\n* Background in competitive mathematics, including Stage II of the Polish Mathematical Olympiad (Olimpiada Matematyczna) and three-time finalist in the Jagiellonian Mathematics Tournament (Jagielloński Turniej Matematyczny).\n\n**Languages & Personal Interests**\n* **Languages:** Polish (Native), English (C1).\n* **Interests:** Traveling and art, with a particular appreciation for Zdzisław Beksiński's works.",
+      "first_step_seconds": 0.55,
+      "total_seconds": 7.34,
+      "error": null,
+      "judge": {
+        "direct_reason": "The first sentence introduces Filip, but the rest of the answer is padded as a CV structure with lists of skills.",
+        "direct": 1,
+        "supported_reason": "All claims match the reference or fall under unverified background details.",
+        "supported": 2,
+        "useful_reason": "The response presents a bulleted CV and list of technologies instead of a concise, repeatable two-to-four sentence introduction.",
+        "useful": 1,
+        "unchecked_claims": [
+          "expected graduation 2028",
+          "Proficient in Python, object-oriented programming, data structures and algorithms, REST APIs, databases, and unit testing",
+          "Interested in theoretical physics, specifically special relativity and quantum mechanics",
+          "Stage II of the Polish Mathematical Olympiad (Olimpiada Matematyczna)",
+          "three-time finalist in the Jagiellonian Mathematics Tournament (Jagielloński Turniej Matematyczny)",
+          "Polish (Native), English (C1)",
+          "Interests: Traveling and art, with a particular appreciation for Zdzisław Beksiński's works"
+        ]
+      }
+    },
+    {
+      "id": "site-architecture",
+      "round": 2,
+      "route": "general",
+      "sources": [],
+      "reply": "This assistant answers questions about Filip Jarmuła's background, education, skills, experience, and projects. It draws on his portfolio information and inspects his public GitHub repositories to provide accurate details about his technical work.",
+      "first_step_seconds": 0.61,
+      "total_seconds": 6.64,
+      "error": null,
+      "judge": {
+        "direct_reason": "The answer describes what the chatbot answers rather than explaining how it operates under the hood.",
+        "direct": 0,
+        "supported_reason": "The claims that it uses portfolio information and public GitHub repositories to answer questions match the reference.",
+        "supported": 2,
+        "useful_reason": "It fails to explain the system architecture, routing, retrieval, or execution flow that an engineer or recruiter asking this question expects.",
+        "useful": 0,
+        "unchecked_claims": []
+      }
+    },
+    {
+      "id": "who",
+      "round": 3,
+      "route": "profile",
+      "sources": [
+        "documents"
+      ],
+      "reply": "Filip Jarmuła is an AI/ML-focused Software Engineer based in Kraków, Poland. He is currently studying for a B.Sc. in Computer Physics at AGH University of Science and Technology (expected graduation in 2028) while working as a Software Engineer Intern at Cisco.\n\n### Core Background & Technical Focus\n- **Software Engineering & AI:** Experienced in building AI/ML systems, GenAI applications, and RAG architectures. Proficient in Python, object-oriented programming, data structures and algorithms, REST APIs, databases, and unit testing.\n- **Mathematics & Physics:** Strong foundation in theoretical physics (particularly special relativity and quantum mechanics) and complex mathematics. He competed extensively in mathematics tournaments, achieving Stage II in the Polish Mathematical Olympiad and becoming a three-time finalist in the Jagiellonian Mathematics Tournament.\n- **Languages:** Polish (Native), English (C1).\n- **Personal Interests:** Physics, competitive mathematics, travel, and art.",
+      "first_step_seconds": 0.57,
+      "total_seconds": 8.49,
+      "error": null,
+      "judge": {
+        "direct_reason": "The answer starts with a short summary but then includes a detailed CV list and technology stack that was not asked for.",
+        "direct": 1,
+        "supported_reason": "None of the statements contradict the reference, and unmentioned details are plausible portfolio claims.",
+        "supported": 2,
+        "useful_reason": "It presents a formatted CV and bulleted lists of technologies rather than a concise two to four sentence introduction.",
+        "useful": 1,
+        "unchecked_claims": [
+          "expected graduation in 2028",
+          "Proficient in Python, object-oriented programming, data structures and algorithms, REST APIs, databases, and unit testing.",
+          "Strong foundation in theoretical physics (particularly special relativity and quantum mechanics) and complex mathematics.",
+          "He competed extensively in mathematics tournaments, achieving Stage II in the Polish Mathematical Olympiad and becoming a three-time finalist in the Jagiellonian Mathematics Tournament.",
+          "Languages: Polish (Native), English (C1).",
+          "Personal Interests: Physics, competitive mathematics, travel, and art."
+        ]
+      }
+    },
+    {
+      "id": "site-architecture",
+      "round": 3,
+      "route": "general",
+      "sources": [],
+      "reply": "I am an AI assistant designed to answer questions about Filip Jarmuła's background, education, skills, experience, and projects. I process your questions to provide concise, accurate information about his portfolio and public GitHub repositories.",
+      "first_step_seconds": 0.59,
+      "total_seconds": 5.87,
+      "error": null,
+      "judge": {
+        "direct_reason": "The answer states what the assistant is designed to do rather than explaining how it works under the hood.",
+        "direct": 0,
+        "supported_reason": "The claim about being a portfolio assistant designed to answer questions about Filip's background and repositories matches the reference.",
+        "supported": 2,
+        "useful_reason": "The visitor learns what the bot is for, but receives no technical details about its underlying architecture or workflow.",
+        "useful": 0,
         "unchecked_claims": []
       }
     }

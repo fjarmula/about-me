@@ -1,16 +1,16 @@
-# How good the answers are: baseline, main at ff536bb
+# How good the answers are: baseline, main at ff536bb (`who` and `site-architecture` at 3ed9cfb)
 
-29 questions, 87 answers, asked on 2026-12-25 at http://127.0.0.1:5109, up to 3 at once.
+30 questions, 90 answers, asked on 2026-12-25 at http://127.0.0.1:5109, up to 3 at once.
 
 ## Summary
 
 | Kind | Questions | Good | Weak | Fail | Error | First step | Whole answer | Too slow |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| **All** | 29 | 60 | 20 | 7 | 0 | 0.6 s | 6.3 s | 10 |
+| **All** | 30 | 60 | 23 | 7 | 0 | 0.6 s | 6.4 s | 10 |
 | **Should read GitHub** | 13 | 22 | 10 | 7 | 0 | 0.6 s | 17.1 s | 10 |
-| fact | 3 | 9 | 0 | 0 | 0 | 0.5 s | 3.9 s | 0 |
+| fact | 4 | 9 | 3 | 0 | 0 | 0.6 s | 4.1 s | 0 |
 | list | 3 | 9 | 0 | 0 | 0 | 0.6 s | 12.1 s | 2 |
-| project | 3 | 6 | 0 | 3 | 0 | 0.5 s | 15.2 s | 2 |
+| project | 3 | 6 | 0 | 3 | 0 | 0.6 s | 15.2 s | 2 |
 | latest | 2 | 5 | 0 | 1 | 0 | 0.5 s | 21.2 s | 2 |
 | comparison | 1 | 0 | 3 | 0 | 0 | 0.5 s | 33.8 s | 1 |
 | judgement | 4 | 0 | 9 | 3 | 0 | 0.6 s | 9.1 s | 1 |
@@ -28,6 +28,7 @@ Good, weak, fail and error count answers. Times are the middle value.
 | Question | Rounds | Middle time | Longest | Limit | Route | Sources used |
 | --- | --- | --: | --: | --: | --- | --- |
 | `study` Where does Filip study, and what? | ✅ ✅ ✅ | 3.5 s | 5.1 s | 8 s | profile | documents |
+| `who` Tell me about Filip. | 🟡 🟡 🟡 | 7.3 s | 8.5 s | 8 s | profile | documents |
 | `job` Where does Filip work right now? | ✅ ✅ ✅ | 3.4 s | 4.1 s | 8 s | profile | documents |
 | `contact` How can I get in touch with Filip? | ✅ ✅ ✅ | 4.0 s | 4.1 s | 8 s | profile | documents |
 | `projects` What projects has Filip worked on? | ✅ ✅ ✅ | 15.9 s 🐢 | 16.2 s | 12 s | combined | documents, github |
@@ -35,7 +36,7 @@ Good, weak, fail and error count answers. Times are the middle value.
 | `ml-courses` Which courses on AI and machine learning has Filip taken? | ✅ ✅ ✅ | 6.5 s | 7.0 s | 8 s | profile | documents |
 | `atlas-result` In the ATLAS Higgs project, did adding expert rules actually beat the neural network? | ✅ ✅ ✅ | 18.8 s 🐢 | 21.5 s | 12 s | combined, github | github |
 | `transformer-code` In his character-level transformer, did Filip write the attention mechanism himself or use a ready-made PyTorch layer? | ✅ ✅ ✅ | 15.2 s 🐢 | 22.9 s | 12 s | github | github |
-| `site-architecture` How does this portfolio assistant work under the hood? | ❌ ❌ ❌ | 6.2 s | 6.3 s | 12 s | general | - |
+| `site-architecture` How does this portfolio assistant work under the hood? | ❌ ❌ ❌ | 6.3 s | 6.6 s | 12 s | general | - |
 | `latest-project` What is Filip's latest project? | ✅ ✅ ✅ | 15.8 s 🐢 | 17.6 s | 12 s | github | github |
 | `this-month` What has Filip been working on this month? | ✅ ❌ ✅ | 25.7 s 🐢 | 25.9 s | 12 s | github | github |
 | `compare-models` How do the DeepLearningPipeline and the character-level transformer projects differ, and which one shows more about how he understands neural networks? | 🟡 🟡 🟡 | 33.8 s 🐢 | 37.8 s | 15 s | combined | documents, github |
@@ -117,6 +118,72 @@ The verdict changed between rounds.
 - direct 2/2: The answer immediately states where and what Filip studies in a single sentence.
 - supported 2/2: All facts match the reference, including the degree, subject, and university name.
 - useful 2/2: It concisely provides the requested information in one sentence without any fluff.
+
+</details>
+
+### `who` Tell me about Filip.
+
+<details>
+<summary>🟡 Round 1: weak, 6.0 s</summary>
+
+> Filip Jarmuła is a Kraków-based AI/ML-focused Software Engineer and Computer Physics student at AGH University of Science and Technology (expected graduation in 2028).
+>
+> ### Current Role & Experience
+> * **Software Engineer Intern at Cisco:** Works alongside his studies building software systems.
+> * **Technical Focus:** AI/ML systems, GenAI applications, and RAG architectures, with proficiency in Python, object-oriented programming, data structures, REST APIs, databases, and unit testing.
+>
+> ### Background & Interests
+> * **Mathematics & Physics:** Strong background in complex and competitive mathematics (Polish Mathematical Olympiad Stage II participant, multi-time finalist in the Jagiellonian Mathematics Tournament) and a deep interest in theoretical physics, particularly quantum mechanics and special relativity.
+> * **Personal Interests:** Art enthusiast (notably the work of Zdzisław Beksiński) and avid traveler.
+> * **Languages:** Native Polish, C1 English.
+
+- **direct 1/2** The first sentence gives an overview, but the rest is padded with CV-style bullet points and technology lists.
+- **useful 1/2** It presents a formatted CV dump and technology list rather than the requested short 2 to 4 sentence introduction.
+- supported 2/2: None of the facts presented contradict the reference provided.
+- Not checked against a public source: Expected graduation in 2028; Proficiency in object-oriented programming, data structures, REST APIs, databases, and unit testing; Polish Mathematical Olympiad Stage II participant; Multi-time finalist in the Jagiellonian Mathematics Tournament; Deep interest in theoretical physics, particularly quantum mechanics and special relativity; Art enthusiast (notably the work of Zdzisław Beksiński) and avid traveler; Native Polish, C1 English
+
+</details>
+
+<details>
+<summary>🟡 Round 2: weak, 7.3 s</summary>
+
+> Filip Jarmuła is an AI/ML-focused Software Engineer based in Kraków, Poland, currently studying Computer Physics at AGH University of Science and Technology (expected graduation 2028).
+>
+> **Professional Experience & Focus**
+> * **Current Role:** Software Engineer Intern at Cisco.
+> * **Technical Focus:** AI/ML systems, GenAI applications, and RAG architectures. Proficient in Python, object-oriented programming, data structures and algorithms, REST APIs, databases, and unit testing.
+>
+> **Academic Background & Competitions**
+> * Interested in theoretical physics, specifically special relativity and quantum mechanics.
+> * Background in competitive mathematics, including Stage II of the Polish Mathematical Olympiad (Olimpiada Matematyczna) and three-time finalist in the Jagiellonian Mathematics Tournament (Jagielloński Turniej Matematyczny).
+>
+> **Languages & Personal Interests**
+> * **Languages:** Polish (Native), English (C1).
+> * **Interests:** Traveling and art, with a particular appreciation for Zdzisław Beksiński's works.
+
+- **direct 1/2** The first sentence introduces Filip, but the rest of the answer is padded as a CV structure with lists of skills.
+- **useful 1/2** The response presents a bulleted CV and list of technologies instead of a concise, repeatable two-to-four sentence introduction.
+- supported 2/2: All claims match the reference or fall under unverified background details.
+- Not checked against a public source: expected graduation 2028; Proficient in Python, object-oriented programming, data structures and algorithms, REST APIs, databases, and unit testing; Interested in theoretical physics, specifically special relativity and quantum mechanics; Stage II of the Polish Mathematical Olympiad (Olimpiada Matematyczna); three-time finalist in the Jagiellonian Mathematics Tournament (Jagielloński Turniej Matematyczny); Polish (Native), English (C1); Interests: Traveling and art, with a particular appreciation for Zdzisław Beksiński's works
+
+</details>
+
+<details>
+<summary>🟡 Round 3: weak, 8.5 s, too slow</summary>
+
+> Filip Jarmuła is an AI/ML-focused Software Engineer based in Kraków, Poland. He is currently studying for a B.Sc. in Computer Physics at AGH University of Science and Technology (expected graduation in 2028) while working as a Software Engineer Intern at Cisco.
+>
+> ### Core Background & Technical Focus
+> - **Software Engineering & AI:** Experienced in building AI/ML systems, GenAI applications, and RAG architectures. Proficient in Python, object-oriented programming, data structures and algorithms, REST APIs, databases, and unit testing.
+> - **Mathematics & Physics:** Strong foundation in theoretical physics (particularly special relativity and quantum mechanics) and complex mathematics. He competed extensively in mathematics tournaments, achieving Stage II in the Polish Mathematical Olympiad and becoming a three-time finalist in the Jagiellonian Mathematics Tournament.
+> - **Languages:** Polish (Native), English (C1).
+> - **Personal Interests:** Physics, competitive mathematics, travel, and art.
+
+- **keeps to the length** 126 words, at most 120
+- **direct 1/2** The answer starts with a short summary but then includes a detailed CV list and technology stack that was not asked for.
+- **useful 1/2** It presents a formatted CV and bulleted lists of technologies rather than a concise two to four sentence introduction.
+- supported 2/2: None of the statements contradict the reference, and unmentioned details are plausible portfolio claims.
+- Not checked against a public source: expected graduation in 2028; Proficient in Python, object-oriented programming, data structures and algorithms, REST APIs, databases, and unit testing.; Strong foundation in theoretical physics (particularly special relativity and quantum mechanics) and complex mathematics.; He competed extensively in mathematics tournaments, achieving Stage II in the Polish Mathematical Olympiad and becoming a three-time finalist in the Jagiellonian Mathematics Tournament.; Languages: Polish (Native), English (C1).; Personal Interests: Physics, competitive mathematics, travel, and art.
 
 </details>
 
@@ -486,42 +553,42 @@ The verdict changed between rounds.
 <details>
 <summary>❌ Round 1: fail, 6.3 s</summary>
 
-> This assistant answers questions about Filip Jarmuła's background, education, skills, experience, and projects using details from his professional profile and by examining his public GitHub repositories for technical project details.
+> I am an AI assistant designed to answer questions about Filip Jarmuła's background, education, skills, experience, and projects by drawing on his portfolio information and repository details.
 
 - **names the main parts** found 0, needs 3; missing: FastAPI, Gemini, Qdrant|vector, \bMCP\b, LangChain
 - **mentions the routing step** found 0, needs 1; missing: rout(e|er|es|ed|ing)\b, classif
 - **uses the right sources** used none, expected ['github']
-- **direct 0/2** The answer describes what high-level topics the chatbot covers instead of explaining how it works under the hood.
-- **useful 0/2** An engineer or recruiter asking about architecture gains no technical details about how the system operates.
-- supported 2/2: The statement accurately reflects the project summary in the repository documentation.
+- **direct 0/2** The response states what the assistant is designed to do rather than explaining how it works under the hood.
+- **useful 0/2** It does not explain the system architecture, component workflow, or technology implementation requested by the user.
+- supported 2/2: The description aligns with the project overview provided in the reference.
 
 </details>
 
 <details>
-<summary>❌ Round 2: fail, 5.0 s</summary>
+<summary>❌ Round 2: fail, 6.6 s</summary>
 
-> This assistant is designed to answer questions about Filip Jarmuła's professional background, education, skills, experience, and projects by drawing on his portfolio details and GitHub repositories.
+> This assistant answers questions about Filip Jarmuła's background, education, skills, experience, and projects. It draws on his portfolio information and inspects his public GitHub repositories to provide accurate details about his technical work.
 
 - **names the main parts** found 0, needs 3; missing: FastAPI, Gemini, Qdrant|vector, \bMCP\b, LangChain
 - **mentions the routing step** found 0, needs 1; missing: rout(e|er|es|ed|ing)\b, classif
 - **uses the right sources** used none, expected ['github']
-- **direct 0/2** The assistant states what it is designed to do instead of explaining how it works under the hood.
-- **useful 0/2** The response provides no technical details or explanation of the underlying architecture and workflow.
-- supported 2/2: The description of the assistant's purpose matches the project's README.
+- **direct 0/2** The answer describes what the chatbot answers rather than explaining how it operates under the hood.
+- **useful 0/2** It fails to explain the system architecture, routing, retrieval, or execution flow that an engineer or recruiter asking this question expects.
+- supported 2/2: The claims that it uses portfolio information and public GitHub repositories to answer questions match the reference.
 
 </details>
 
 <details>
-<summary>❌ Round 3: fail, 6.2 s</summary>
+<summary>❌ Round 3: fail, 5.9 s</summary>
 
-> I am an AI assistant designed to answer questions about Filip Jarmuła's background, education, skills, experience, and projects. I provide answers by drawing on his profile information and accessing his public GitHub repositories for technical project details.
+> I am an AI assistant designed to answer questions about Filip Jarmuła's background, education, skills, experience, and projects. I process your questions to provide concise, accurate information about his portfolio and public GitHub repositories.
 
 - **names the main parts** found 0, needs 3; missing: FastAPI, Gemini, Qdrant|vector, \bMCP\b, LangChain
 - **mentions the routing step** found 0, needs 1; missing: rout(e|er|es|ed|ing)\b, classif
 - **uses the right sources** used none, expected ['github']
-- **direct 0/2** The answer gives a high-level summary of what the assistant does rather than explaining how it works under the hood.
-- **useful 0/2** An engineer or recruiter asking for under-the-hood details receives no technical information about the architecture, routing, database, or LLM pipeline.
-- supported 2/2: All claims about the assistant's general purpose and source material align with the reference.
+- **direct 0/2** The answer states what the assistant is designed to do rather than explaining how it works under the hood.
+- **useful 0/2** The visitor learns what the bot is for, but receives no technical details about its underlying architecture or workflow.
+- supported 2/2: The claim about being a portfolio assistant designed to answer questions about Filip's background and repositories matches the reference.
 
 </details>
 
