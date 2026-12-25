@@ -12,14 +12,15 @@ from app.api.schemas import (
     ChatResponse,
     ErrorEvent,
 )
-from app.assistant.types import AgentConfigurationError, AssistantAnswer
+from app.assistant.types import (
+    AgentConfigurationError,
+    AnswerTimeoutError,
+    AssistantAnswer,
+    is_quota_error,
+)
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
-
-
-def is_quota_error(error: Exception) -> bool:
-    return "RESOURCE_EXHAUSTED" in str(error)
 
 
 def to_http_error(error: Exception) -> HTTPException:
@@ -34,6 +35,12 @@ def to_http_error(error: Exception) -> HTTPException:
                 "The assistant has reached its current usage limit. "
                 "Please try again later."
             ),
+        )
+    if isinstance(error, AnswerTimeoutError):
+        logger.warning("Answer took too long", exc_info=error)
+        return HTTPException(
+            status_code=504,
+            detail="The assistant took too long to answer. Please try again.",
         )
     logger.error("Chat provider request failed", exc_info=error)
     return HTTPException(

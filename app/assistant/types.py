@@ -9,7 +9,9 @@ Route = Literal["general", "profile", "github", "combined"]
 
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
-    content: str = Field(min_length=1, max_length=4_000)
+    # Answers have no limit of their own, so earlier ones may be long. They are
+    # shortened before they go to the model.
+    content: str = Field(min_length=1, max_length=20_000)
 
 
 class RouteDecision(BaseModel):
@@ -53,3 +55,11 @@ class GroundedAnswer(BaseModel):
 
 class AgentConfigurationError(RuntimeError):
     """Raised when the language model is not configured."""
+
+
+class AnswerTimeoutError(TimeoutError):
+    """Raised when the whole answer takes longer than its limit."""
+
+
+def is_quota_error(error: Exception) -> bool:
+    return "RESOURCE_EXHAUSTED" in str(error)

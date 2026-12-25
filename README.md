@@ -42,6 +42,21 @@ Profile and combined routes also receive a retrieval mode:
 The line under an answer names a source only when information from it contributes to
 the answer.
 
+## When Something Fails
+
+The time limits are in [`app/core/config.py`](app/core/config.py).
+
+- If the router fails or takes more than 10 s, both sources are read.
+- If a source fails or takes too long, the assistant answers with the other one and is
+  told that the source could not be read, so that it does not claim that the
+  information does not exist. Documents and loading the GitHub tools have 10 s each,
+  and so does every GitHub tool call.
+- If GitHub's tools cannot be loaded, the next attempt is made after 30 s.
+- An answer that takes more than 60 s ends with status 504. A provider quota error is
+  status 429.
+- A message from a visitor can be 4,000 characters long. Earlier messages of the
+  conversation can be 20,000 and are shortened to 4,000 for the model.
+
 ## The Page
 
 The same dots show four things: the portrait, the assistant taken apart (router,
@@ -170,8 +185,21 @@ uv run python -m app.ingest
 ```
 
 Ingestion uses deterministic chunk IDs and preserves file, type, page, and chunk
-position metadata. Gemini embeddings are generated in rate-limit-aware batches before
-the existing collection is replaced. Temporary quota limits are retried automatically.
+position metadata. Gemini embeddings are generated in rate-limit-aware batches.
+Temporary quota limits are retried automatically.
+
+The site keeps reading the old notes while new ones are uploaded. The chunks go into a
+new collection, its number of points is checked, and then the Qdrant alias
+`about_me_documents` is switched to it in one step. Only then is the old collection
+deleted. If something fails before the switch, the new collection is removed and the
+old notes stay in use.
+
+An index built by an earlier version is a plain collection with the alias's name. The
+first run has to delete it just before it can create the alias, after the new
+collection is complete. This happens once, and for that moment the site finds no notes.
+If creating the alias fails then, the new collection is kept: run the command again.
+The spare collection, named `about_me_documents_` and random characters, can be
+deleted afterwards.
 
 Without `QDRANT_URL`, the collection is stored locally in `data/qdrant/`. When hosted
 Qdrant credentials are present, the same command indexes the remote collection.
@@ -206,7 +234,8 @@ uv run python -m unittest discover
 `uv run ruff check --fix` and `uv run ruff format` fix most findings.
 
 Tests cover routing, focused and broad retrieval, ingestion metadata, Markdown
-discovery, deterministic IDs, quota retries, and collection replacement safety.
+discovery, deterministic IDs, quota retries, replacement of the notes, time limits, and answers
+while a source is unavailable.
 
 ## Measure the Answers
 
