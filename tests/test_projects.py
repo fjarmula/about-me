@@ -156,6 +156,19 @@ class FailureTests(OverviewCase):
 
         self.assertEqual(about.readme, "Loss if x < 5 and y > 3")
 
+    async def test_empty_repository_and_unlinked_author(self) -> None:
+        self.own.append(repository("fjarmula/new", pushed_at=None))
+
+        found = await projects.get_projects()
+
+        self.assertIn(
+            ("fjarmula/new", "2026-01-02"), [(p.full_name, p.pushed) for p in found]
+        )
+        self.assertEqual(
+            found[0].commits,
+            ("2026-03-04, Filip: feat: x", "2026-03-04, unknown author: fix: y"),
+        )
+
     async def test_failure_is_retried_later_and_success_is_kept(self) -> None:
         self.answers[LIST] = httpx.Response(500)
         with self.assertLogs("app.sources.projects", "ERROR"):
@@ -174,6 +187,18 @@ class FailureTests(OverviewCase):
         self.now += 1
         await projects.get_projects()
         self.assertGreater(len(self.requested), count)
+
+    async def test_an_incomplete_overview_is_read_again_soon(self) -> None:
+        path = "/repos/eigen-devs/GreenWave"
+        self.answers[path] = httpx.Response(502)
+        with self.assertLogs("app.sources.projects", "WARNING"):
+            await projects.get_projects()
+        del self.answers[path]
+
+        self.now += config.GITHUB_RETRY_DELAY
+        found = await projects.get_projects()
+
+        self.assertNotIn(None, [project.readme for project in found])
 
     async def test_slow_github_is_given_up(self) -> None:
         self.answers[LIST] = lambda: asyncio.sleep(10)
@@ -243,6 +268,9 @@ class TextTests(unittest.TestCase):
                 "character-level-transformer",
                 "DeepLearningPipeline",
             ],
+            "Explain the deep learning pipeline": ["DeepLearningPipeline"],
+            "What about mechanics?": [],
+            "Has he any web development experience?": [],
             "What are his strongest skills in machine learning?": [],
             "Tell me about his work with others": [],
         }

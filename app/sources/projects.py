@@ -27,8 +27,12 @@ _UNREADABLE = "could not be read just now"
 _WORD = re.compile(r"[^\W_]+")
 # The words of names such as DeepLearningPipeline, atlas-higgs-hybrid and BirdCLEF2026.
 _NAME_PART = re.compile(r"[A-Z]?[a-z]+(?:[A-Z]{2,})?|[A-Z]+")
+_LONGEST_NAME = 5  # words
 # Parts of names that say nothing about which project a question means.
-_COMMON_WORDS = {"about", "agent", "analysis", "learning", "level", "skills"}
+_COMMON_WORDS = {
+    *("about", "agent", "analysis", "deep", "development", "framework"),
+    *("learning", "level", "pipeline", "skills"),
+}
 
 
 @dataclass(frozen=True)
@@ -95,9 +99,14 @@ def _read_files(response: httpx.Response) -> tuple[str, ...]:
 def _read_commits(response: httpx.Response) -> tuple[str, ...]:
     commits = []
     for item in response.json():
-        login = str((item["author"] or {}).get("login"))
-        is_filip = login.casefold() == config.GITHUB_USERNAME.casefold()
-        author = "Filip" if is_filip else "someone else"
+        login = (item["author"] or {}).get("login")
+        if login is None:
+            # GitHub knows no account for the email address of this commit.
+            author = "unknown author"
+        elif login.casefold() == config.GITHUB_USERNAME.casefold():
+            author = "Filip"
+        else:
+            author = "someone else"
         title = item["commit"]["message"].partition("\n")[0]
         commits.append(f"{item['commit']['committer']['date'][:10]}, {author}: {title}")
     return tuple(commits)
@@ -119,7 +128,7 @@ async def _read_project(
         language=repository["language"] or "unknown",
         topics=tuple(repository.get("topics", ())),
         created=repository["created_at"][:10],
-        pushed=repository["pushed_at"][:10],
+        pushed=_last_push(repository)[:10],
         readme=readme,
         files=files,
         commits=latest,
@@ -138,6 +147,11 @@ def _unreadable_project(full_name: str) -> Project:
         files=None,
         commits=None,
     )
+
+
+def _last_push(repository: dict[str, Any]) -> str:
+    """A repository that is still empty may have no date of a push."""
+    return repository["pushed_at"] or repository["created_at"]
 
 
 async def _fetch_projects() -> list[Project]:
@@ -171,7 +185,7 @@ async def _fetch_projects() -> list[Project]:
             and is_allowed_repository(repository["full_name"])
             and not repository["fork"]
         ]
-        repositories.sort(key=lambda item: item["pushed_at"], reverse=True)
+        repositories.sort(key=_last_push, reverse=True)
         projects = await asyncio.gather(
             *(_read_project(client, repository) for repository in repositories)
         )
@@ -201,7 +215,14 @@ async def get_projects() -> list[Project] | None:
             logger.exception("Could not read the overview of the projects")
             _retry_at = time.monotonic() + config.GITHUB_RETRY_DELAY
             return None
-        _cached_until = time.monotonic() + config.GITHUB_OVERVIEW_LIFETIME
+        complete = all(
+            part is not None
+            for project in _cached
+            for part in (project.readme, project.files, project.commits)
+        )
+        _cached_until = time.monotonic() + (
+            config.GITHUB_OVERVIEW_LIFETIME if complete else config.GITHUB_RETRY_DELAY
+        )
         return _cached
 
 
@@ -217,13 +238,18 @@ def find_mentioned(text: str, projects: list[Project]) -> list[Project]:
     A miss costs little: the project is still in the overview, only shorter.
     """
     words = _WORD.findall(_plain(text).casefold())
-    whole = "".join(words)
+    # Names of several words, written apart: "deep learning pipeline".
+    runs = {
+        "".join(words[start:end])
+        for start in range(len(words))
+        for end in range(start + 1, start + _LONGEST_NAME + 1)
+    }
     found = []
     for project in projects:
         name = _plain(project.full_name.partition("/")[2])
         parts = [part.casefold() for part in _NAME_PART.findall(name)]
         distinctive = [p for p in parts if len(p) >= 4 and p not in _COMMON_WORDS]
-        if "".join(parts) in whole or any(
+        if "".join(_WORD.findall(name.casefold())) in runs or any(
             word.startswith(part) for word in words for part in distinctive
         ):
             found.append(project)

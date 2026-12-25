@@ -89,8 +89,8 @@ class GitHubConnection:
             await asyncio.gather(self._task, return_exceptions=True)
 
     def open(self) -> None:
-        """Start connecting without waiting for it."""
-        if self._task is None:
+        """Start connecting without waiting for it, again if the connection broke."""
+        if self._task is None or self._task.done():
             self._opened = asyncio.get_running_loop().create_future()
             self._task = asyncio.create_task(self._hold(self._opened))
 
@@ -104,7 +104,8 @@ class GitHubConnection:
                 await asyncio.Event().wait()
         except Exception as exc:
             if opened.done():
-                raise
+                logger.warning("The connection to GitHub broke", exc_info=True)
+                return
             opened.set_exception(exc)
             opened.exception()  # Nobody has to be waiting for it.
 
@@ -118,7 +119,18 @@ class GitHubConnection:
 
     async def call_tool(self, *args: Any, **kwargs: Any) -> Any:
         """Stands in for the session, which may still be opening."""
-        return await (await self._wait()).session.call_tool(*args, **kwargs)
+        session = (await self._wait()).session
+        holder = self._task
+        call = asyncio.ensure_future(session.call_tool(*args, **kwargs))
+        try:
+            # An error of one request ends the session. The other calls would
+            # then wait for an answer that never comes.
+            await asyncio.wait({call, holder}, return_when=asyncio.FIRST_COMPLETED)
+            if not call.done():
+                raise ConnectionError("The connection to GitHub broke.")
+            return call.result()
+        finally:
+            call.cancel()
 
 
 def _shared_repository(name: str) -> config.SharedRepository | None:

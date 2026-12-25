@@ -66,7 +66,7 @@ The time limits are in [`app/core/config.py`](app/core/config.py).
   information does not exist. Documents and loading the GitHub tools have 10 s each,
   and so does every GitHub tool call.
 - The overview of the projects has 5 s. Without it, the model looks everything up; when
-  only a part of it is missing, the model is told which.
+  only a part of it is missing, the model is told which and it is read again after 30 s.
 - If the overview or GitHub's tools cannot be loaded, the next attempt is made after 30 s.
 - An answer that takes more than 60 s ends with status 504. A provider quota error is
   status 429.

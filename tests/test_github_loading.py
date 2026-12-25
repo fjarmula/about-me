@@ -26,6 +26,7 @@ class ConnectionCase(unittest.IsolatedAsyncioTestCase):
         self.now = 1_000.0
         self.opened = 0
         self.closed = 0
+        self.broken = asyncio.Event()
         self.list_tools = AsyncMock(return_value=SimpleNamespace(tools=[COMMITS]))
         self.call_tool = AsyncMock(
             return_value=CallToolResult(content=[TextContent(type="text", text="ok")])
@@ -49,7 +50,17 @@ class ConnectionCase(unittest.IsolatedAsyncioTestCase):
     async def session(self, _name: str):
         self.opened += 1
         try:
-            yield SimpleNamespace(list_tools=self.list_tools, call_tool=self.call_tool)
+            async with asyncio.TaskGroup() as group:
+
+                async def fail_the_session() -> None:
+                    await self.broken.wait()
+                    raise RuntimeError("502")
+
+                watcher = group.create_task(fail_the_session())
+                yield SimpleNamespace(
+                    list_tools=self.list_tools, call_tool=self.call_tool
+                )
+                watcher.cancel()
         finally:
             self.closed += 1
 
@@ -156,6 +167,31 @@ class GitHubConnectionTests(ConnectionCase):
                     await connection.list_tools()
 
             self.assertEqual(await connection.list_tools(), [COMMITS])
+
+    async def test_broken_connection_ends_its_calls_and_is_opened_again(self) -> None:
+        answer = self.call_tool.return_value
+
+        async def never(*_, **__) -> None:
+            self.broken.set()
+            await asyncio.sleep(10)
+
+        self.call_tool.side_effect = never
+        async with github.GitHubConnection() as connection:
+            with self.assertLogs("app.sources.github", "WARNING"):
+                results = await asyncio.wait_for(
+                    asyncio.gather(
+                        *(connection.call_tool("list_commits", {}) for _ in range(2)),
+                        return_exceptions=True,
+                    ),
+                    timeout=1,
+                )
+            self.assertEqual([type(r) for r in results], [ConnectionError] * 2)
+
+            self.broken = asyncio.Event()
+            self.call_tool.side_effect = None
+            self.assertIs(await connection.call_tool("list_commits", {}), answer)
+
+        self.assertEqual((self.opened, self.closed), (2, 2))
 
     async def test_cancelled_question_closes_the_connection(self) -> None:
         reading = asyncio.Event()
