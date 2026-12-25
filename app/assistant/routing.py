@@ -1,12 +1,8 @@
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
 
-from app.core import config
-from app.custom_types import ChatMessage, RouteDecision
-
-ROUTER_PROMPT = (config.PROJECT_ROOT / "prompts" / "ROUTER_PROMPT.md").read_text(
-    encoding="utf-8"
-)
+from app.assistant.prompts import ROUTER_PROMPT
+from app.assistant.types import ChatMessage, RouteDecision
 
 
 def recent_context(history: list[ChatMessage]) -> str:

@@ -1,9 +1,9 @@
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from app.agent import select_sources
-from app.custom_types import RouteDecision
-from app.routing import classify_question
+from app.assistant.agent import select_sources
+from app.assistant.routing import classify_question
+from app.assistant.types import RouteDecision
 
 
 class FakeStructuredRouter:
@@ -53,8 +53,10 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_general_route_does_not_retrieve_sources(self) -> None:
         with (
-            patch("app.agent.retrieve_documents", new=AsyncMock()) as documents,
-            patch("app.agent.get_github_tools", new=AsyncMock()) as github,
+            patch(
+                "app.sources.documents.retrieve_documents", new=AsyncMock()
+            ) as documents,
+            patch("app.assistant.agent.get_github_tools", new=AsyncMock()) as github,
         ):
             result = await select_sources(
                 RouteDecision(route="general"),
@@ -68,11 +70,11 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
     async def test_combined_route_passes_broad_mode_to_retrieval(self) -> None:
         with (
             patch(
-                "app.agent.retrieve_documents",
+                "app.sources.documents.retrieve_documents",
                 new=AsyncMock(return_value=[]),
             ) as documents,
             patch(
-                "app.agent.get_github_tools",
+                "app.assistant.agent.get_github_tools",
                 new=AsyncMock(return_value=[]),
             ),
         ):

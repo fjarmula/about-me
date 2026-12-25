@@ -10,7 +10,11 @@ from langchain_core.messages import AIMessage
 from langchain_core.runnables import RunnableLambda
 from langchain_core.tools import StructuredTool
 
-from app.custom_types import AgentConfigurationError, GroundedAnswer, RouteDecision
+from app.assistant.types import (
+    AgentConfigurationError,
+    GroundedAnswer,
+    RouteDecision,
+)
 from app.main import app
 
 QUOTA_DETAIL = (
@@ -107,7 +111,15 @@ class StreamEndpointTests(unittest.TestCase):
             "get_github_tools": AsyncMock(return_value=tools or []),
             **overrides,
         }
-        with patch.multiple("app.agent", **patches), TestClient(app) as client:
+        documents = {
+            name: patches.pop(name)
+            for name in ("is_vector_db_configured", "retrieve_context")
+        }
+        with (
+            patch.multiple("app.assistant.agent", **patches),
+            patch.multiple("app.sources.documents", **documents),
+            TestClient(app) as client,
+        ):
             return client.post(path, json=BODY)
 
     def events(self, *args, **kwargs) -> list[dict]:
@@ -187,7 +199,7 @@ class StreamEndpointTests(unittest.TestCase):
         )
 
     def test_failed_retrieval_ends_reading_without_a_source(self) -> None:
-        with self.assertLogs("app.agent", "ERROR"):
+        with self.assertLogs("app.sources.documents", "ERROR"):
             events = self.events(
                 "profile",
                 fake_model(answer(documents=True)),
@@ -205,7 +217,7 @@ class StreamEndpointTests(unittest.TestCase):
         )
 
     def test_failed_tool_ends_reading_before_the_error(self) -> None:
-        with self.assertLogs("app.main", "ERROR"):
+        with self.assertLogs("app.api.chat", "ERROR"):
             events = self.events(
                 "github",
                 fake_model(answer(), tool_calls("list_commits")),
@@ -232,7 +244,7 @@ class StreamEndpointTests(unittest.TestCase):
             with self.subTest(status=status):
                 failing = {"classify_question": AsyncMock(side_effect=error)}
                 if status != 503:
-                    with self.assertLogs("app.main"):
+                    with self.assertLogs("app.api.chat"):
                         events = self.events(**failing)
                         response = self.ask(path="/chat", **failing)
                 else:
@@ -303,13 +315,13 @@ class DisconnectTests(unittest.IsolatedAsyncioTestCase):
             "headers": [(b"content-type", b"application/json")],
         }
         with (
-            patch("app.agent.get_model"),
-            patch("app.agent.get_router_model"),
+            patch("app.assistant.agent.get_model"),
+            patch("app.assistant.agent.get_router_model"),
             patch(
-                "app.agent.classify_question",
+                "app.assistant.agent.classify_question",
                 new=AsyncMock(return_value=RouteDecision(route="general")),
             ),
-            patch("app.agent.answer_without_github", new=never_answers),
+            patch("app.assistant.agent.answer_without_github", new=never_answers),
         ):
             await asyncio.wait_for(app(scope, receive, send), timeout=5)
             await asyncio.wait_for(cancelled.wait(), timeout=5)
