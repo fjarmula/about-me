@@ -1,3 +1,4 @@
+import logging
 import re
 from html import unescape
 from typing import NamedTuple
@@ -8,6 +9,8 @@ from markdown_it.common.utils import escapeHtml
 from markdown_it.rules_block import StateBlock
 from markdown_it.rules_inline import StateInline
 from math_core import LatexToMathML
+
+logger = logging.getLogger(__name__)
 
 _inline_bullet = re.compile(r"(?<!\n)\s+\*\s+(?=\*\*)")
 _inline_number = re.compile(r"(?<!\n)\s+(?=\d+\.\s+\*\*)")
@@ -32,14 +35,68 @@ _nesting_token = re.compile(
 
 # The page inserts the result with innerHTML, so only known output passes.
 _ALLOWED_TAGS = frozenset(
-    "math mi mn mo ms mtext mspace mrow mfrac msqrt mroot mstyle mpadded mphantom "
-    "menclose msub msup msubsup munder mover munderover mmultiscripts mprescripts "
-    "mtable mtr mtd b i em code span".split()
+    [
+        "math",
+        "mi",
+        "mn",
+        "mo",
+        "ms",
+        "mtext",
+        "mspace",
+        "mrow",
+        "mfrac",
+        "msqrt",
+        "mroot",
+        "mstyle",
+        "mpadded",
+        "mphantom",
+        "menclose",
+        "msub",
+        "msup",
+        "msubsup",
+        "munder",
+        "mover",
+        "munderover",
+        "mmultiscripts",
+        "mprescripts",
+        "mtable",
+        "mtr",
+        "mtd",
+        "b",
+        "i",
+        "em",
+        "code",
+        "span",
+    ]
 )
 _ALLOWED_ATTRIBUTES = frozenset(
-    "accent accentunder columnspan depth display displaystyle fence form height "
-    "largeop linethickness lspace mathvariant maxsize minsize movablelimits notation "
-    "rspace scriptlevel separator stretchy style symmetric voffset width".split()
+    [
+        "accent",
+        "accentunder",
+        "columnspan",
+        "depth",
+        "display",
+        "displaystyle",
+        "fence",
+        "form",
+        "height",
+        "largeop",
+        "linethickness",
+        "lspace",
+        "mathvariant",
+        "maxsize",
+        "minsize",
+        "movablelimits",
+        "notation",
+        "rspace",
+        "scriptlevel",
+        "separator",
+        "stretchy",
+        "style",
+        "symmetric",
+        "voffset",
+        "width",
+    ]
 )
 _font_class = re.compile(r"math-core-[a-z-]+")
 # No parentheses, quotes or slashes, so a style cannot contain url(...).
@@ -163,7 +220,7 @@ def _render_formula(formula: Formula, source: str) -> str:
             if _is_safe_mathml(mathml):
                 return mathml
         except Exception:  # A bad formula must never cost the user the answer.
-            pass
+            logger.debug("Formula could not be rendered", exc_info=True)
     return escapeHtml(source)
 
 

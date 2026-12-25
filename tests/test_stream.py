@@ -63,9 +63,7 @@ def fake_tool(name: str = "list_commits", error: Exception | None = None):
 
 
 def answer(documents: bool = False, github: bool = False) -> GroundedAnswer:
-    return GroundedAnswer(
-        reply="**Hi**", used_documents=documents, used_github=github
-    )
+    return GroundedAnswer(reply="**Hi**", used_documents=documents, used_github=github)
 
 
 def source(kind: str, state: str) -> dict[str, str]:
@@ -248,9 +246,7 @@ class StreamEndpointTests(unittest.TestCase):
                 self.assertEqual(response.json(), {"detail": detail})
 
     def test_chat_returns_the_streamed_answer(self) -> None:
-        response = self.ask(
-            "profile", fake_model(answer(documents=True)), path="/chat"
-        )
+        response = self.ask("profile", fake_model(answer(documents=True)), path="/chat")
 
         expected = final(DOCUMENTS)
         del expected["type"]
@@ -279,9 +275,7 @@ class DisconnectTests(unittest.IsolatedAsyncioTestCase):
                 cancelled.set()
                 raise
 
-        requests = [
-            {"type": "http.request", "body": json.dumps(BODY).encode()}
-        ]
+        requests = [{"type": "http.request", "body": json.dumps(BODY).encode()}]
 
         async def receive() -> dict:
             if requests:

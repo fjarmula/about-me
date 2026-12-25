@@ -109,7 +109,9 @@ class FormulaTests(unittest.TestCase):
         self.assertNotIn("<li>", html)
 
     def test_block_formula_inside_containers(self) -> None:
-        self.assertRegex(render_markdown("- a\n  $$\n  x\n  $$\n- b"), "(?s)<li>.*<math")
+        self.assertRegex(
+            render_markdown("- a\n  $$\n  x\n  $$\n- b"), "(?s)<li>.*<math"
+        )
         self.assertIn("<blockquote>\n<p><math", render_markdown("> $$\n> x\n> $$"))
 
     def test_line_break_with_spacing_does_not_close_formula(self) -> None:
