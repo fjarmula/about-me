@@ -4,6 +4,7 @@ from unittest.mock import AsyncMock, patch
 from app.assistant.agent import select_sources
 from app.assistant.routing import classify_question
 from app.assistant.types import RouteDecision
+from app.sources.github import GitHubConnection
 
 
 class FakeStructuredRouter:
@@ -57,13 +58,17 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
                 "app.sources.documents.retrieve_documents", new=AsyncMock()
             ) as documents,
             patch("app.assistant.agent.get_github_tools", new=AsyncMock()) as github,
+            patch("app.assistant.agent.read_projects", new=AsyncMock()) as projects,
         ):
             result = await select_sources(
                 RouteDecision(route="general"),
                 "Introduce yourself",
+                [],
+                GitHubConnection(),
             )
 
-        self.assertEqual(result, ([], []))
+        self.assertEqual(result, ([], "", []))
+        projects.assert_not_awaited()
         documents.assert_not_awaited()
         github.assert_not_awaited()
 
@@ -77,10 +82,13 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
                 "app.assistant.agent.get_github_tools",
                 new=AsyncMock(return_value=[]),
             ),
+            patch("app.assistant.agent.read_projects", new=AsyncMock(return_value="")),
         ):
             await select_sources(
                 RouteDecision(route="combined", retrieval_mode="broad"),
                 "What projects has Filip worked on?",
+                [],
+                GitHubConnection(),
             )
 
         documents.assert_awaited_once_with(

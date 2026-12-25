@@ -1,75 +1,193 @@
 import asyncio
 import unittest
+from contextlib import asynccontextmanager
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
+
+from langchain_core.tools import ToolException
+from mcp.types import CallToolResult, TextContent, Tool
 
 from app.core import config
 from app.sources import github
 
+COMMITS = Tool(
+    name="list_commits",
+    inputSchema={"type": "object", "properties": {"owner": {}, "repo": {}}},
+)
+MERGE = Tool(name="merge_pull_request", inputSchema={"type": "object"})
 
-class GitHubLoadingTests(unittest.IsolatedAsyncioTestCase):
+
+async def hang() -> None:
+    await asyncio.sleep(10)
+
+
+class ConnectionCase(unittest.IsolatedAsyncioTestCase):
     def setUp(self) -> None:
         self.now = 1_000.0
-        self.get_tools = AsyncMock(return_value=[])
+        self.opened = 0
+        self.closed = 0
+        self.list_tools = AsyncMock(return_value=SimpleNamespace(tools=[COMMITS]))
+        self.call_tool = AsyncMock(
+            return_value=CallToolResult(content=[TextContent(type="text", text="ok")])
+        )
         clock = SimpleNamespace(monotonic=lambda: self.now)
         patches = [
-            patch.object(github, "time", clock, create=True),
+            patch.object(github, "time", clock),
             patch.object(github, "_cached_tools", None),
             patch.object(github, "_cache_lock", asyncio.Lock()),
-            patch.object(github, "_retry_at", 0.0, create=True),
+            patch.object(github, "_retry_at", 0.0),
             patch.object(github, "is_github_configured", return_value=True),
             patch.object(
-                github,
-                "create_github_client",
-                return_value=Mock(get_tools=self.get_tools),
+                github, "create_github_client", return_value=Mock(session=self.session)
             ),
-            patch.object(github, "restrict_tool", new=lambda tool: tool),
         ]
         for item in patches:
             item.start()
             self.addCleanup(item.stop)
 
+    @asynccontextmanager
+    async def session(self, _name: str):
+        self.opened += 1
+        try:
+            yield SimpleNamespace(list_tools=self.list_tools, call_tool=self.call_tool)
+        finally:
+            self.closed += 1
+
+    async def load(self) -> list[str] | None:
+        """Load the tools for one question and return their names."""
+        async with github.GitHubConnection() as connection:
+            tools = await github.get_github_tools(connection)
+            return None if tools is None else [tool.name for tool in tools]
+
+
+class GitHubLoadingTests(ConnectionCase):
     async def test_failure_is_retried_after_thirty_seconds(self) -> None:
-        tool = SimpleNamespace(name="list_commits")
-        self.get_tools.side_effect = [RuntimeError("down"), [tool]]
+        works = self.list_tools.return_value
+        self.list_tools.side_effect = [RuntimeError("down"), works, works]
 
         with self.assertLogs("app.sources.github", "ERROR"):
-            self.assertFalse(await github.get_github_tools())
+            self.assertIsNone(await self.load())
         self.now += 29
-        self.assertFalse(await github.get_github_tools())
-        self.assertEqual(self.get_tools.await_count, 1)
+        self.assertIsNone(await self.load())
+        self.assertEqual(self.opened, 1)
 
         self.now += 1
-        self.assertEqual(await github.get_github_tools(), [tool])
-        self.assertEqual(await github.get_github_tools(), [tool])
-        self.assertEqual(self.get_tools.await_count, 2)
+        self.assertEqual(await self.load(), ["list_commits"])
+        self.assertEqual(self.opened, 2)
 
     async def test_parallel_questions_cause_one_attempt(self) -> None:
-        async def fail() -> list:
+        async def fail() -> None:
             await asyncio.sleep(0.01)
             raise RuntimeError("down")
 
-        self.get_tools.side_effect = fail
+        self.list_tools.side_effect = fail
 
         with self.assertLogs("app.sources.github", "ERROR"):
-            await asyncio.gather(*(github.get_github_tools() for _ in range(3)))
+            await asyncio.gather(*(self.load() for _ in range(3)))
 
-        self.assertEqual(self.get_tools.await_count, 1)
+        self.assertEqual(self.opened, 1)
 
     async def test_slow_loading_is_given_up(self) -> None:
-        async def never() -> list:
-            await asyncio.sleep(10)
-            return []
-
-        self.get_tools.side_effect = never
+        self.list_tools.side_effect = hang
 
         with (
-            patch.object(config, "GITHUB_LOAD_TIMEOUT", 0.05, create=True),
+            patch.object(config, "GITHUB_LOAD_TIMEOUT", 0.05),
             self.assertLogs("app.sources.github", "ERROR"),
         ):
-            tools = await asyncio.wait_for(github.get_github_tools(), timeout=2)
+            tools = await asyncio.wait_for(self.load(), timeout=2)
 
         self.assertIsNone(tools)
+        self.assertEqual(self.closed, 1)
+
+    async def test_only_listed_tools_are_offered(self) -> None:
+        self.list_tools.return_value = SimpleNamespace(tools=[MERGE, COMMITS])
+
+        self.assertEqual(await self.load(), ["list_commits"])
+
+
+class GitHubConnectionTests(ConnectionCase):
+    async def test_all_lookups_of_a_question_share_a_connection(self) -> None:
+        async with github.GitHubConnection() as connection:
+            [tool] = await github.get_github_tools(connection)
+            await asyncio.gather(*(tool.ainvoke({"repo": "a"}) for _ in range(3)))
+            await tool.ainvoke({"repo": "GreenWave", "owner": "someone"})
+            self.assertEqual((self.opened, self.closed), (1, 0))
+
+        self.assertEqual((self.opened, self.closed), (1, 1))
+        self.assertEqual(
+            self.call_tool.await_args.args,
+            ("list_commits", {"repo": "GreenWave", "owner": "eigen-devs"}),
+        )
+
+    async def test_every_question_gets_its_own_connection(self) -> None:
+        for _ in range(2):
+            async with github.GitHubConnection() as connection:
+                await connection.list_tools()
+
+        self.assertEqual((self.opened, self.closed), (2, 2))
+
+    async def test_known_tools_do_not_wait_for_the_connection(self) -> None:
+        await self.load()
+        self.list_tools.side_effect = hang
+
+        self.assertEqual(
+            await asyncio.wait_for(self.load(), timeout=1), ["list_commits"]
+        )
+        self.assertEqual(self.closed, self.opened)
+
+    async def test_lookup_fails_politely_when_the_connection_does(self) -> None:
+        await self.load()
+        self.list_tools.side_effect = RuntimeError("secret")
+
+        async with github.GitHubConnection() as connection:
+            [tool] = await github.get_github_tools(connection)
+            with self.assertLogs("app.sources.github", "WARNING"):
+                message = await tool.ainvoke(
+                    {"type": "tool_call", "id": "1", "name": "t", "args": {"repo": "a"}}
+                )
+
+        self.assertEqual(message.status, "error")
+        self.assertNotIn("secret", message.content)
+
+    async def test_one_slow_lookup_leaves_the_connection_to_the_others(self) -> None:
+        async with github.GitHubConnection() as connection:
+            with self.assertRaises(TimeoutError):
+                async with asyncio.timeout(0):
+                    await connection.list_tools()
+
+            self.assertEqual(await connection.list_tools(), [COMMITS])
+
+    async def test_cancelled_question_closes_the_connection(self) -> None:
+        reading = asyncio.Event()
+
+        async def ask() -> None:
+            async with github.GitHubConnection() as connection:
+                await connection.list_tools()
+                reading.set()
+                await asyncio.sleep(10)
+
+        task = asyncio.create_task(ask())
+        await reading.wait()
+        task.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+
+        self.assertEqual((self.opened, self.closed), (1, 1))
+
+    async def test_nothing_is_opened_when_no_tool_is_needed(self) -> None:
+        async with github.GitHubConnection():
+            pass
+
+        self.assertEqual(self.opened, 0)
+
+    async def test_refused_arguments_never_reach_github(self) -> None:
+        async with github.GitHubConnection() as connection:
+            [tool] = await github.get_github_tools(connection)
+            tool.handle_tool_error = False
+            with self.assertRaises(ToolException):
+                await tool.ainvoke({"repo": "eigen-devs/NameThatLLM"})
+
+        self.call_tool.assert_not_awaited()
 
 
 if __name__ == "__main__":

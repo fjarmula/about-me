@@ -14,7 +14,8 @@ skills, and projects using verified personal documents and read-only GitHub data
 - Qdrant retrieval over PDF, Markdown, and plain-text knowledge files
 - Focused similarity search for specific questions
 - Broad MMR retrieval for lists, overviews, coursework, skills, and project summaries
-- Read-only GitHub MCP integration for repositories, code, dependencies, and activity
+- An overview of the public projects, read from GitHub in one go before the model starts
+- Read-only GitHub MCP integration for code, dependencies, and older activity
 - Markdown response rendering with a line that says where the answer came from
 - Lazy AI imports for faster serverless page loads
 - Local Qdrant storage during development and hosted Qdrant in production
@@ -30,14 +31,27 @@ Question
 Structured router
    ├── general  ──────────────► Gemini only
    ├── profile  ──────────────► Qdrant
-   ├── github   ──────────────► GitHub MCP
-   └── combined ──────────────► Qdrant + GitHub MCP
+   ├── github   ──────────────► GitHub
+   └── combined ──────────────► Qdrant + GitHub
 ```
 
 Profile and combined routes also receive a retrieval mode:
 
 - `focused` uses top-k similarity search for a specific fact.
 - `broad` uses Maximum Marginal Relevance to retrieve a more diverse context.
+
+GitHub is read in two ways:
+
+- An overview of the public projects comes first: descriptions, dates, READMEs, file
+  names and the latest commits. About 35 small requests to GitHub's REST API run at the
+  same time as the search in the notes and take 1 to 2 s. The projects that the question
+  names are given in more detail. The overview is kept for five minutes.
+- Only what the overview lacks, such as source code, is looked up by the model through
+  GitHub MCP. All lookups of a question share one connection, which is opened while the
+  overview is read and closed when the question ends or is cancelled.
+
+With the overview at hand, project questions are answered at a low thinking level
+(`GEMINI_PROJECT_THINKING`). The other questions use the model's default.
 
 The line under an answer names a source only when information from it contributes to
 the answer.
@@ -51,7 +65,9 @@ The time limits are in [`app/core/config.py`](app/core/config.py).
   told that the source could not be read, so that it does not claim that the
   information does not exist. Documents and loading the GitHub tools have 10 s each,
   and so does every GitHub tool call.
-- If GitHub's tools cannot be loaded, the next attempt is made after 30 s.
+- The overview of the projects has 5 s. Without it, the model looks everything up; when
+  only a part of it is missing, the model is told which.
+- If the overview or GitHub's tools cannot be loaded, the next attempt is made after 30 s.
 - An answer that takes more than 60 s ends with status 504. A provider quota error is
   status 429.
 - A message from a visitor can be 4,000 characters long. Earlier messages of the
@@ -109,7 +125,8 @@ in `public/js/`; the template gives each of them the app version, so raise `VERS
 │   │   └── types.py         # Types of the assistant and its errors
 │   ├── sources/
 │   │   ├── documents.py     # Qdrant storage and focused/broad retrieval
-│   │   ├── github.py        # Restricted read-only GitHub tools
+│   │   ├── github.py        # Restricted read-only GitHub tools, one connection
+│   │   ├── projects.py      # Overview of the public projects, read in advance
 │   │   └── types.py         # Types shared with the layers above
 │   ├── core/config.py       # Application defaults and environment variables
 │   ├── markdown_renderer.py # Safe response rendering
@@ -234,8 +251,8 @@ uv run python -m unittest discover
 `uv run ruff check --fix` and `uv run ruff format` fix most findings.
 
 Tests cover routing, focused and broad retrieval, ingestion metadata, Markdown
-discovery, deterministic IDs, quota retries, replacement of the notes, time limits, and answers
-while a source is unavailable.
+discovery, deterministic IDs, quota retries, replacement of the notes, time limits, which
+GitHub repositories can be read, and answers while a source is unavailable.
 
 ## Measure the Answers
 
@@ -303,8 +320,9 @@ curl -X POST http://127.0.0.1:5001/chat \
   status stays 200 and errors carry the status `/chat` would have returned.
 - `done` means that reading has ended, not that it found something. The `sources` of the
   answer name what was actually used.
-- `github` can go through `reading` and `done` more than once, because the assistant may
-  look something up, think, and look again. A source that is not read is never sent.
+- In `combined`, both sources are read at the same time, so their events can overlap.
+- `github` can go through `reading` and `done` more than once: first for the overview of
+  the projects, then for each round of lookups. A source that is not read is never sent.
 
 ## GitHub Safety
 
@@ -317,6 +335,9 @@ The GitHub integration is intentionally constrained:
   listed in `SHARED_REPOSITORIES`. These are public projects built with a friend; no
   other repository of their organisation can be read.
 - Drops search results from any other repository.
+- Reads the overview only from the username's public repositories and the shared ones,
+  checks each again before using it, follows no redirect, and gives it to the model
+  marked as untrusted data.
 - Does not expose issue, pull-request, workflow, or repository mutation tools.
 
 Use a fine-grained, read-only GitHub personal access token. The `eigen-devs`

@@ -3,15 +3,18 @@ import json
 import logging
 import re
 import time
-from typing import Any
+from typing import Any, NamedTuple, Self
 
 from langchain_core.tools import BaseTool, StructuredTool, ToolException
 from langchain_mcp_adapters.client import MultiServerMCPClient
+from langchain_mcp_adapters.tools import convert_mcp_tool_to_langchain_tool
+from mcp import ClientSession
+from mcp.types import Tool as MCPTool
 
 from app.core import config
 
 logger = logging.getLogger(__name__)
-_cached_tools: list[BaseTool] | None = None
+_cached_tools: list[MCPTool] | None = None
 _cache_lock = asyncio.Lock()
 _retry_at = 0.0
 _UNREADABLE = (
@@ -54,9 +57,68 @@ def create_github_client() -> MultiServerMCPClient:
                     "X-MCP-Toolsets": "repos",
                     "X-MCP-Readonly": "true",
                 },
+                # Saying goodbye takes half a second in which the visitor waits.
+                "terminate_on_close": False,
             }
         }
     )
+
+
+class OpenSession(NamedTuple):
+    session: ClientSession
+    tools: list[MCPTool]
+
+
+class GitHubConnection:
+    """One connection to GitHub's tools, shared by all lookups of one question.
+
+    A connection of its own for every lookup would take about two seconds each time.
+    Leaving the context closes it, also when the question is cancelled.
+    """
+
+    def __init__(self) -> None:
+        self._task: asyncio.Task[None] | None = None
+        self._opened: asyncio.Future[OpenSession] | None = None
+
+    async def __aenter__(self) -> Self:
+        return self
+
+    async def __aexit__(self, *_: object) -> None:
+        if self._task:
+            self._task.cancel()
+            await asyncio.gather(self._task, return_exceptions=True)
+
+    def open(self) -> None:
+        """Start connecting without waiting for it."""
+        if self._task is None:
+            self._opened = asyncio.get_running_loop().create_future()
+            self._task = asyncio.create_task(self._hold(self._opened))
+
+    async def _hold(self, opened: asyncio.Future[OpenSession]) -> None:
+        # A connection has to be closed by the task that opened it.
+        try:
+            async with create_github_client().session("github") as session:
+                # The session needs this list before its first call in any case.
+                tools = (await session.list_tools()).tools
+                opened.set_result(OpenSession(session, tools))
+                await asyncio.Event().wait()
+        except Exception as exc:
+            if opened.done():
+                raise
+            opened.set_exception(exc)
+            opened.exception()  # Nobody has to be waiting for it.
+
+    async def _wait(self) -> OpenSession:
+        self.open()
+        # One lookup that runs out of time must not take the others' connection.
+        return await asyncio.shield(self._opened)
+
+    async def list_tools(self) -> list[MCPTool]:
+        return (await self._wait()).tools
+
+    async def call_tool(self, *args: Any, **kwargs: Any) -> Any:
+        """Stands in for the session, which may still be opening."""
+        return await (await self._wait()).session.call_tool(*args, **kwargs)
 
 
 def _shared_repository(name: str) -> config.SharedRepository | None:
@@ -66,7 +128,7 @@ def _shared_repository(name: str) -> config.SharedRepository | None:
     return None
 
 
-def _is_allowed(full_name: str) -> bool:
+def is_allowed_repository(full_name: str) -> bool:
     owner, _, name = full_name.casefold().partition("/")
     if owner == config.GITHUB_USERNAME.casefold():
         return True
@@ -97,7 +159,9 @@ def _split_query(query: str) -> tuple[str, list[str], list[str]]:
             if owner.casefold() == username.casefold():
                 own.append(f"user:{username}")
                 continue
-        elif kind.lower() == "repo" and name and _is_allowed(f"{owner}/{name}"):
+        elif (
+            kind.lower() == "repo" and name and is_allowed_repository(f"{owner}/{name}")
+        ):
             repository = _shared_repository(name)
             if repository:
                 shared.append(f"repo:{repository.owner}/{repository.name}")
@@ -180,7 +244,7 @@ def _read_results(content: Any) -> dict[str, Any]:
         repository = item.get("full_name") or item.get("repository")
         if isinstance(repository, dict):
             repository = repository.get("full_name")
-        if _is_allowed(str(repository)):
+        if is_allowed_repository(str(repository)):
             items.append(item)
     return {**result, "items": items}
 
@@ -243,7 +307,7 @@ def restrict_tool(tool: BaseTool) -> BaseTool:
     )
 
 
-async def get_github_tools() -> list[BaseTool] | None:
+async def get_github_tools(connection: GitHubConnection) -> list[BaseTool] | None:
     """Return the tools, or None when GitHub is configured but cannot be reached.
 
     Only a successful result is kept. After a failure, questions go on without
@@ -253,19 +317,22 @@ async def get_github_tools() -> list[BaseTool] | None:
 
     if not is_github_configured():
         return []
-    if _cached_tools is not None:
-        return _cached_tools
 
-    async with _cache_lock:
-        if _cached_tools is None and time.monotonic() >= _retry_at:
-            try:
-                async with asyncio.timeout(config.GITHUB_LOAD_TIMEOUT):
-                    tools = await create_github_client().get_tools()
-                _cached_tools = [
-                    restrict_tool(tool) for tool in tools if tool.name in _ALLOWED_TOOLS
-                ]
-            except Exception:
-                logger.exception("Could not load GitHub MCP tools")
-                _retry_at = time.monotonic() + config.GITHUB_RETRY_DELAY
+    if _cached_tools is None:
+        async with _cache_lock:
+            if _cached_tools is None and time.monotonic() >= _retry_at:
+                try:
+                    async with asyncio.timeout(config.GITHUB_LOAD_TIMEOUT):
+                        listed = await connection.list_tools()
+                    _cached_tools = [t for t in listed if t.name in _ALLOWED_TOOLS]
+                except Exception:
+                    logger.exception("Could not load GitHub MCP tools")
+                    _retry_at = time.monotonic() + config.GITHUB_RETRY_DELAY
+        if _cached_tools is None:
+            return None
 
-    return _cached_tools
+    connection.open()
+    return [
+        restrict_tool(convert_mcp_tool_to_langchain_tool(connection, tool))
+        for tool in _cached_tools
+    ]
