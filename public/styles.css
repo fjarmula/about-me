@@ -278,7 +278,7 @@ body:not(.staged) #hint { display: none }
 
 .cramped #pin { min-height: 48px }
 .cramped #copy { top: 2px; bottom: auto }
-.cramped #copy > :not(#ask), .cramped :is(#portrait, #hint) { display: none }
+.cramped #copy > :not(#ask, #status), .cramped :is(#portrait, #hint) { display: none }
 .cramped #message { padding-block: 3px }
 .cramped #send { height: 34px }
 
@@ -338,12 +338,12 @@ body:not(.staged) #hint { display: none }
   .tag, .tag small { font-size: 11px }
 }
 
-/* Small phones held sideways. */
-@media (max-height: 520px) and (max-width: 759px) and (min-aspect-ratio: 13/10) {
+/* Two columns on a small screen, such as a phone held sideways. */
+@media (max-width: 759px) and (min-aspect-ratio: 13/10) {
   #copy { width: 46vw }
   .intro, .answer { font-size: 16px }
   #caption h2 { font-size: 34px }
-  .tag { font-size: min(12px, 1.8vw) }
+  .tag, .tag small { font-size: min(11.5px, 1.8vw) }
 }
 
 /* A phone held sideways, with the bars of the browser. */

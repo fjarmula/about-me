@@ -130,6 +130,7 @@ export class Dots {
   }
 
   movePointer(x = AWAY, y = AWAY) {
+    if (this.calm) return;
     this.pointer = { x, y };
     this.wake();
   }

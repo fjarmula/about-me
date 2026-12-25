@@ -98,9 +98,11 @@ function announce(text) {
 }
 
 /** What is wider than the column can be scrolled with the keyboard too. */
-function reachWide(turn) {
-  for (const box of turn.querySelectorAll(".formula, pre")) {
-    if (box.scrollWidth <= box.clientWidth) continue;
+function reachWide() {
+  for (const box of turns.querySelectorAll(".formula, pre")) {
+    const isWide = box.scrollWidth > box.clientWidth;
+    box.toggleAttribute("tabindex", isWide);
+    if (!isWide) continue;
     box.tabIndex = 0;
     box.setAttribute("role", "group");
     box.setAttribute("aria-label", box.matches("pre") ? "Code" : "Formula");
@@ -199,7 +201,7 @@ async function send(question) {
       if (text) note.textContent = text;
     });
     updateTalk(() => renderAnswer(turn, answer), turn);
-    reachWide(turn);
+    reachWide();
     history.push(
       { role: "user", content: question },
       // The server accepts messages of at most this length.
@@ -317,6 +319,8 @@ function swapText(node, text) {
 function showProgress(progress) {
   const inTimeline = progress > TIMELINE_STARTS;
   talk.classList.toggle("off", inTimeline);
+  // What becomes inert loses the focus, and then the keyboard scrolls nothing.
+  if (inTimeline && talk.contains(document.activeElement)) page.focus({ preventScroll: true });
   talk.inert = inTimeline;
   caption.classList.toggle("off", !inTimeline);
   hint.classList.toggle("gone", progress > 0.02);
@@ -340,7 +344,18 @@ page.addEventListener("pointermove", (event) => {
 });
 page.addEventListener("pointerleave", () => stage?.dots.movePointer());
 talk.addEventListener("scroll", markOverflow, { passive: true });
-new ResizeObserver(markOverflow).observe(talk);
+new ResizeObserver(() => {
+  markOverflow();
+  reachWide();
+}).observe(talk);
+
+/** Where a node starts in its container, also while the text between them glides. */
+function offsetIn(container, node) {
+  let top = 0;
+  // Which parents count depends on their effects, such as a blur.
+  for (let at = node; at && at !== container; at = at.offsetParent) top += at.offsetTop;
+  return top;
+}
 
 const canvas = find("#portrait");
 const tone = new Image();
@@ -353,8 +368,7 @@ tone.addEventListener("load", () => {
     calm,
     narrow: () => narrow.matches,
     textEdge: () => copy.offsetLeft + copy.offsetWidth,
-    // Not getBoundingClientRect, because the text may be gliding.
-    textTop: () => copy.offsetTop + find("#name").offsetTop,
+    textTop: () => offsetIn(pin, find("#name")),
     safeRight: () => parseFloat(getComputedStyle(pin).getPropertyValue("--safe-right")) || 0,
   });
   // Only now there is a timeline to scroll to.
