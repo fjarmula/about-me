@@ -17,7 +17,8 @@ const CREAM = [251, 246, 234];
 const BROWN = [35, 18, 8];
 const FERN = [0, 78, 16];
 
-const TIMELINE_OPENS = 0.27; // the progress at which the names of the steps appear
+// The progress is the number of screens scrolled.
+const TIMELINE_OPENS = 1.8; // where the names of the steps appear
 const HOLD_MS = 650; // how long a step stays readable while waiting
 const HURRY_MS = 280; // the same once the answer is on the page
 const SHORT = 520; // the height of a phone on its side, as in the stylesheet
@@ -29,7 +30,7 @@ const LAYER_NOTES = {
 };
 
 export class Stage {
-  constructor({ canvas, labels, events, tone, narrow, calm, textEdge, textTop, safeRight }) {
+  constructor({ canvas, labels, events, tone, narrow, calm, textEdge, textTop, safeLeft, safeRight }) {
     this.labels = {
       root: labels,
       router: labels.querySelector('[data-layer="router"]'),
@@ -40,6 +41,7 @@ export class Stage {
     this.narrow = narrow;
     this.textEdge = textEdge;
     this.textTop = textTop;
+    this.safeLeft = safeLeft;
     this.safeRight = safeRight;
     this.dots = new Dots(canvas, { calm });
     this.calm = this.dots.calm;
@@ -94,7 +96,7 @@ export class Stage {
     const { height } = this.dots;
     const width = this.dots.width - this.safeRight();
     this.edge = this.textEdge();
-    this.timeline.resize(width, height, this.isNarrow, this.edge);
+    this.timeline.resize(width, height, this.isNarrow, this.edge, this.safeLeft());
     this.geometry = layerGeometry(width, height, {
       narrow: this.isNarrow,
       short: this.isShort,
@@ -188,7 +190,7 @@ export class Stage {
     const { homes, nextHomes, dots, timeline, progress, calm } = this;
     const { target } = dots;
     const elapsed = nextHomes ? performance.now() - this.departure : 0;
-    const turn = Math.max(0, (progress - 0.04) / 0.28) * 1.5;
+    const turn = Math.max(0, (progress - 0.26) / 1.85) * 1.5;
     const inTimeline = progress >= TIMELINE_OPENS;
     const step = { x: 0, y: 0 };
     for (let i = 0, j = 0; i < COUNT; i++, j += 2) {
@@ -215,7 +217,7 @@ export class Stage {
   beforeFrame(seconds) {
     let changing = false;
 
-    const warm = this.isAtRest() && this.progress < 0.1 ? 0 : 1;
+    const warm = this.isAtRest() && this.progress < 0.66 ? 0 : 1;
     if (this.warmth !== warm) {
       this.warmth += (warm - this.warmth) * (this.calm ? 1 : 1 - Math.exp(-6 * seconds));
       if (Math.abs(warm - this.warmth) < 0.01) this.warmth = warm;
@@ -226,7 +228,7 @@ export class Stage {
     if (this.progress !== this.wantedProgress) {
       const gap = this.wantedProgress - this.progress;
       this.progress += gap * (this.calm ? 1 : 1 - Math.exp(-4.5 * seconds));
-      if (Math.abs(this.wantedProgress - this.progress) < 0.0004) {
+      if (Math.abs(this.wantedProgress - this.progress) < 0.003) {
         this.progress = this.wantedProgress;
       }
       this.updateProgress();
@@ -253,7 +255,7 @@ export class Stage {
     const { progress } = this;
     this.events.classList.toggle("gone", progress < TIMELINE_OPENS);
     const layersOpen = this.mode === "apart" || this.mode === "asking";
-    this.labels.root.classList.toggle("gone", progress > 0.05 || !layersOpen);
+    this.labels.root.classList.toggle("gone", progress > 0.33 || !layersOpen);
     this.onProgress(progress);
   }
 
@@ -267,7 +269,7 @@ export class Stage {
   /* ---------- what the page asks for ---------- */
 
   scrollTo(progress) {
-    this.wantedProgress = clamp(progress);
+    this.wantedProgress = Math.max(0, progress);
     this.dots.wake();
   }
 
@@ -404,7 +406,7 @@ export class Stage {
 
   /** Waiting dots keep moving, so a slow answer does not look stuck. */
   stir() {
-    if (this.calm || document.hidden || this.nextHomes || this.progress > 0.3) return;
+    if (this.calm || document.hidden || this.nextHomes || this.progress > 2) return;
     this.travel(this.arrange((Math.random() * COUNT) | 0), 500);
   }
 
