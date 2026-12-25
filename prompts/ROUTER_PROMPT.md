@@ -3,7 +3,8 @@ Routes:
 - general: greetings, assistant identity/capabilities, casual conversation, or general
   questions not asking for facts about Filip.
 - profile: Filip's contact details, location, education, experience, skills, interests,
-  background, or career.
+  background, or career. This includes who Filip is and requests
+  to introduce or describe him; use focused retrieval for those.
 - github: a specific/current repository, implementation, stack, architecture, files,
   code, commits, or latest repository.
 - combined: broad project questions, project comparisons, strongest/best projects,
