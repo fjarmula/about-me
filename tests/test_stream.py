@@ -16,6 +16,7 @@ from app.assistant.types import (
     RouteDecision,
 )
 from app.main import app
+from app.sources.types import SourceEvent
 
 QUOTA_DETAIL = (
     "The assistant has reached its current usage limit. Please try again later."
@@ -109,6 +110,7 @@ class StreamEndpointTests(unittest.TestCase):
             "is_vector_db_configured": Mock(return_value=True),
             "retrieve_context": Mock(return_value=[Document(page_content="CV")]),
             "get_github_tools": AsyncMock(return_value=tools or []),
+            "read_projects": AsyncMock(return_value=""),
             **overrides,
         }
         documents = {
@@ -191,6 +193,41 @@ class StreamEndpointTests(unittest.TestCase):
             self.events("github", fake_model(answer()), [fake_tool()]),
             [route("github"), final()],
         )
+
+    def test_overview_alone_is_reported_and_named_as_a_source(self) -> None:
+        async def read(question, earlier, report):
+            report(SourceEvent(kind="github", state="reading"))
+            await asyncio.sleep(0)
+            report(SourceEvent(kind="github", state="done"))
+            return "## fjarmula/about-me"
+
+        for tools in ([], [fake_tool()]):
+            with self.subTest(tools=len(tools)):
+                self.assertEqual(
+                    self.events(
+                        "github",
+                        fake_model(answer(github=True)),
+                        tools,
+                        read_projects=read,
+                    ),
+                    [
+                        route("github"),
+                        source("github", "reading"),
+                        source("github", "done"),
+                        final(GITHUB),
+                    ],
+                )
+
+    def test_github_is_no_source_when_nothing_was_read(self) -> None:
+        for overview in ("", None):
+            with self.subTest(overview=overview):
+                events = self.events(
+                    "github",
+                    fake_model(answer(github=True)),
+                    [fake_tool()],
+                    read_projects=AsyncMock(return_value=overview),
+                )
+                self.assertEqual(events, [route("github"), final()])
 
     def test_unavailable_sources_are_not_reported(self) -> None:
         self.assertEqual(

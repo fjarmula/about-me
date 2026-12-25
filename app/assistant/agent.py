@@ -1,6 +1,7 @@
 import asyncio
 import logging
 from collections.abc import AsyncGenerator
+from typing import NamedTuple
 
 from langchain.agents import create_agent
 from langchain_core.documents import Document
@@ -25,7 +26,8 @@ from app.assistant.types import (
 )
 from app.core import config
 from app.sources.documents import read_documents
-from app.sources.github import get_github_tools
+from app.sources.github import GitHubConnection, get_github_tools
+from app.sources.projects import read_projects
 
 logger = logging.getLogger(__name__)
 
@@ -69,23 +71,51 @@ async def answer_without_github(
     )
 
 
+class SelectedSources(NamedTuple):
+    """What the route asks for. None stands for a source that could not be read."""
+
+    documents: list[Document] | None
+    projects: str | None
+    tools: list[BaseTool] | None
+
+    @property
+    def unavailable(self) -> tuple[str, ...]:
+        names = ["Filip's documents"] if self.documents is None else []
+        if self.tools is None:
+            names.append(
+                "The rest of GitHub (code, files and older commits)"
+                if self.projects
+                else "GitHub"
+            )
+        return tuple(names)
+
+
 async def select_sources(
     decision: RouteDecision,
     message: str,
+    conversation: list[ChatMessage],
+    connection: GitHubConnection,
     report: Report = ignore_step,
-) -> tuple[list[Document] | None, list[BaseTool] | None]:
-    """Read what the route asks for. None stands for a source that failed."""
+) -> SelectedSources:
+    """Read what the route asks for, everything at the same time."""
+
+    async def documents() -> list[Document] | None:
+        if decision.route == "github":
+            return []
+        return await read_documents(message, decision.retrieval_mode, report)
+
+    if decision.route == "general":
+        return SelectedSources([], "", [])
     if decision.route == "profile":
-        return await read_documents(message, decision.retrieval_mode, report), []
-    if decision.route == "github":
-        return [], await get_github_tools()
-    if decision.route == "combined":
-        documents, tools = await asyncio.gather(
-            read_documents(message, decision.retrieval_mode, report),
-            get_github_tools(),
+        return SelectedSources(await documents(), "", [])
+    earlier = [item.content for item in conversation]
+    return SelectedSources(
+        *await asyncio.gather(
+            documents(),
+            read_projects(message, earlier, report),
+            get_github_tools(connection),
         )
-        return documents, tools
-    return [], []
+    )
 
 
 async def choose_route(
@@ -131,40 +161,40 @@ async def answer_question(
     model = get_model()
     decision = await choose_route(message, conversation)
     report(RouteEvent(route=decision.route))
-    documents, tools = await select_sources(decision, message, report)
-    unavailable = tuple(
-        name
-        for name, source in (("Filip's documents", documents), ("GitHub", tools))
-        if source is None
-    )
-    documents = documents or []
-    messages = build_messages(
-        message,
-        conversation,
-        documents,
-        decision.retrieval_mode,
-        unavailable,
-    )
-
-    if tools:
-        answer, github_was_read = await answer_from_github(
-            model, messages, tools, report
+    if decision.route in ("github", "combined"):
+        model = get_model(config.GEMINI_PROJECT_THINKING)
+    async with GitHubConnection() as connection:
+        sources = await select_sources(
+            decision, message, conversation, connection, report
         )
-    else:
-        answer = await answer_without_github(model, messages)
-        github_was_read = False
+        messages = build_messages(
+            message,
+            conversation,
+            sources.documents or [],
+            decision.retrieval_mode,
+            sources.unavailable,
+            sources.projects or "",
+        )
+        github_was_read = bool(sources.projects)
+        if sources.tools:
+            answer, looked_up = await answer_from_github(
+                model, messages, sources.tools, report
+            )
+            github_was_read = github_was_read or looked_up
+        else:
+            answer = await answer_without_github(model, messages)
 
     reply = answer.reply.strip()
     if not reply:
         raise RuntimeError("The model returned an empty response.")
 
-    sources: list[SourceInfo] = []
-    if answer.used_documents and documents:
-        sources.append(SourceInfo(kind="documents", label="Vector DB"))
+    used: list[SourceInfo] = []
+    if answer.used_documents and sources.documents:
+        used.append(SourceInfo(kind="documents", label="Vector DB"))
     if answer.used_github and github_was_read:
-        sources.append(SourceInfo(kind="github", label="GitHub search"))
+        used.append(SourceInfo(kind="github", label="GitHub search"))
 
-    return AssistantAnswer(reply=reply, sources=sources)
+    return AssistantAnswer(reply=reply, sources=used)
 
 
 async def stream_agent(

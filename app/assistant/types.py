@@ -47,8 +47,8 @@ class GroundedAnswer(BaseModel):
     )
     used_github: bool = Field(
         description=(
-            "True only when information from a GitHub tool result contributes "
-            "to the answer."
+            "True only when information from the supplied GitHub overview or a "
+            "GitHub tool result contributes to the answer."
         )
     )
 

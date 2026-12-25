@@ -85,6 +85,7 @@ class FailureCase(unittest.TestCase):
         retrieve=None,
         router=None,
         limits=None,
+        projects="",
     ):
         self.model = chat_model or model()
         replaced = {
@@ -92,6 +93,7 @@ class FailureCase(unittest.TestCase):
             "get_router_model": Mock(),
             "classify_question": router
             or AsyncMock(return_value=RouteDecision(route=route_name)),
+            "read_projects": AsyncMock(return_value=projects),
         }
         if tools is not None:
             replaced["get_github_tools"] = AsyncMock(return_value=tools)
@@ -210,21 +212,33 @@ class UnavailableSourceTests(FailureCase):
         self.assertIn("documents could not be read just now", self.prompt())
         self.assertIn(NOT_FOUND_HINT, self.prompt())
 
-    def test_model_is_told_that_github_could_not_be_loaded(self) -> None:
-        client = Mock(get_tools=AsyncMock(side_effect=RuntimeError("secret")))
+    def events_without_tools(self, **kwargs) -> list[dict]:
+        client = Mock(session=Mock(side_effect=RuntimeError("secret")))
         with (
             patch.object(github, "_cached_tools", None),
             patch.object(github, "_cache_lock", asyncio.Lock()),
-            patch.object(github, "_retry_at", 0.0, create=True),
+            patch.object(github, "_retry_at", 0.0),
             patch.object(github, "is_github_configured", return_value=True),
             patch.object(github, "create_github_client", return_value=client),
             self.assertLogs("app.sources.github", "ERROR"),
         ):
-            events = self.events()
+            return self.events(**kwargs)
+
+    def test_model_is_told_that_github_could_not_be_loaded(self) -> None:
+        events = self.events_without_tools(projects=None)
 
         self.assertEqual(events[-1]["type"], "answer")
         self.assertIn("GitHub could not be read just now", self.prompt())
         self.assertIn("Document context:\n", self.prompt())
+
+    def test_overview_is_used_when_the_tools_could_not_be_loaded(self) -> None:
+        events = self.events_without_tools(
+            projects="## fjarmula/about-me", chat_model=model(answer(github=True))
+        )
+
+        self.assertEqual(events[-1], final(GITHUB))
+        self.assertIn("## fjarmula/about-me", self.prompt())
+        self.assertIn("The rest of GitHub (code, files", self.prompt())
 
     def test_nothing_is_added_when_every_source_was_read(self) -> None:
         self.events(tools=[])
