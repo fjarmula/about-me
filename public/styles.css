@@ -317,6 +317,8 @@ body:not(.staged) #hint { display: none }
   body:not(.talking) #ideas { margin: 2px -20px -6px -6px; padding: 6px 20px 6px 6px; overflow-x: auto; scrollbar-width: none }
   .talking .extras { display: flex; align-items: center; gap: 18px }
   .typing .extras { display: none }
+  /* Above the keyboard the column of names has no room, so only the path stays. */
+  .typing #steps { opacity: 0 }
 
   .layer b { font-size: 21px }
   .layer span { max-width: 118px; font-size: 12.5px }
