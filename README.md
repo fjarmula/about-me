@@ -71,6 +71,7 @@ answer.
 ├── knowledge/               # Private source documents; ignored by Git
 ├── public/                  # CSS, JavaScript, and app icons
 ├── tests/                   # Offline unit tests
+├── evals/                   # Real questions that measure the answers, run by hand
 ├── prompts/
 │   ├── ROUTER_PROMPT.md
 │   └── SYSTEM_PROMPT.md
@@ -167,6 +168,39 @@ uv run python -m unittest discover
 
 Tests cover routing, focused and broad retrieval, ingestion metadata, Markdown
 discovery, deterministic IDs, quota retries, and collection replacement safety.
+
+## Measure the Answers
+
+Unit tests use a fake model, so they cannot tell whether the answers are good. `evals/`
+asks a running site the 29 questions in [`evals/questions.toml`](evals/questions.toml)
+three times each and reports on correctness, form, speed and which questions are
+unstable. Run it by hand, before and after a change to the assistant. It is not part of
+the automatic checks, because it uses quota that is shared with the live site.
+
+With the site running on port 5001:
+
+```bash
+uv run --env-file .env python -m evals --label "my change" --save evals/my-change --compare evals/baseline.json
+```
+
+This takes about four minutes, prints the report and writes `evals/my-change.md` and
+`evals/my-change.json`. [`evals/baseline.md`](evals/baseline.md) is the report before the
+answers were reworked.
+
+- `--url https://...` asks another address, such as a preview. For a protected Vercel
+  preview, set `VERCEL_AUTOMATION_BYPASS_SECRET`.
+- `--only study job --rounds 1` tries a few questions without spending much quota.
+- `--from evals/my-change.json` applies changed rules to saved answers without asking
+  again. Add `--rejudge` to judge them again too.
+
+Plain rules check facts, sources, length and language. Gemini judges only what rules
+cannot: whether an answer is direct, supported and useful, on the scale printed in every
+report. The model gives its reasons, but it is the same model that writes the answers and
+it varies, so read the answers behind a changed verdict before trusting it. Repository
+names and dates for "latest" and "this month" come from GitHub's public API at run time.
+
+Reports are public. Email addresses, phone numbers and links to repositories that are not
+public are removed before anything is saved, but read a report before committing it.
 
 ## API
 
