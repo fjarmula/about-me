@@ -211,7 +211,7 @@ discovery, deterministic IDs, quota retries, and collection replacement safety.
 ## Measure the Answers
 
 Unit tests use a fake model, so they cannot tell whether the answers are good. `evals/`
-asks a running site the 30 questions in [`evals/questions.toml`](evals/questions.toml)
+asks a running site the 33 questions in [`evals/questions.toml`](evals/questions.toml)
 three times each and reports on correctness, form, speed and which questions are
 unstable. Run it by hand, before and after a change to the assistant. It is not part of
 the automatic checks, because it uses quota that is shared with the live site.

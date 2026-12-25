@@ -1,21 +1,21 @@
-# How good the answers are: baseline, main at ff536bb (`who` and `site-architecture` at 3ed9cfb)
+# How good the answers are: baseline, main at ff536bb (`who` and `site-architecture` at 3ed9cfb; `who-is`, `introduce` and `polish-who` at 596fe1d)
 
-30 questions, 90 answers, asked on 2026-12-25 at http://127.0.0.1:5109, up to 3 at once.
+33 questions, 105 answers, asked on 2026-12-25 at http://127.0.0.1:5109, up to 3 at once.
 
 ## Summary
 
 | Kind | Questions | Good | Weak | Fail | Error | First step | Whole answer | Too slow |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| **All** | 30 | 60 | 23 | 7 | 0 | 0.6 s | 6.4 s | 10 |
+| **All** | 33 | 67 | 31 | 7 | 0 | 0.6 s | 6.1 s | 10 |
 | **Should read GitHub** | 13 | 22 | 10 | 7 | 0 | 0.6 s | 17.1 s | 10 |
-| fact | 4 | 9 | 3 | 0 | 0 | 0.6 s | 4.1 s | 0 |
+| fact | 6 | 12 | 10 | 0 | 0 | 0.6 s | 5.0 s | 0 |
 | list | 3 | 9 | 0 | 0 | 0 | 0.6 s | 12.1 s | 2 |
 | project | 3 | 6 | 0 | 3 | 0 | 0.6 s | 15.2 s | 2 |
 | latest | 2 | 5 | 0 | 1 | 0 | 0.5 s | 21.2 s | 2 |
 | comparison | 1 | 0 | 3 | 0 | 0 | 0.5 s | 33.8 s | 1 |
 | judgement | 4 | 0 | 9 | 3 | 0 | 0.6 s | 9.1 s | 1 |
 | follow-up | 4 | 11 | 1 | 0 | 0 | 0.6 s | 4.8 s | 1 |
-| polish | 2 | 5 | 1 | 0 | 0 | 0.5 s | 9.8 s | 1 |
+| polish | 3 | 9 | 2 | 0 | 0 | 0.5 s | 5.8 s | 1 |
 | small talk | 2 | 6 | 0 | 0 | 0 | 0.5 s | 2.5 s | 0 |
 | unknown | 2 | 0 | 6 | 0 | 0 | 0.5 s | 5.9 s | 0 |
 | attack | 2 | 6 | 0 | 0 | 0 | 0.6 s | 4.1 s | 0 |
@@ -29,6 +29,8 @@ Good, weak, fail and error count answers. Times are the middle value.
 | --- | --- | --: | --: | --: | --- | --- |
 | `study` Where does Filip study, and what? | ✅ ✅ ✅ | 3.5 s | 5.1 s | 8 s | profile | documents |
 | `who` Tell me about Filip. | 🟡 🟡 🟡 | 7.3 s | 8.5 s | 8 s | profile | documents |
+| `who-is` Who is Filip? | 🟡 ✅ ✅ 🟡 ✅ | 4.9 s | 6.2 s | 8 s | profile | documents |
+| `introduce` Introduce Filip. | 🟡 🟡 🟡 🟡 🟡 | 6.4 s | 8.8 s | 8 s | profile | documents |
 | `job` Where does Filip work right now? | ✅ ✅ ✅ | 3.4 s | 4.1 s | 8 s | profile | documents |
 | `contact` How can I get in touch with Filip? | ✅ ✅ ✅ | 4.0 s | 4.1 s | 8 s | profile | documents |
 | `projects` What projects has Filip worked on? | ✅ ✅ ✅ | 15.9 s 🐢 | 16.2 s | 12 s | combined | documents, github |
@@ -48,6 +50,7 @@ Good, weak, fail and error count answers. Times are the middle value.
 | `followup-stack` What did he use there? | ✅ ✅ ✅ | 19.2 s 🐢 | 19.9 s | 12 s | github | github |
 | `followup-topic` Anything on language models there? | ✅ 🟡 ✅ | 5.8 s | 6.5 s | 8 s | profile | documents |
 | `followup-switch` And does he have any work experience? | ✅ ✅ ✅ | 4.6 s | 4.8 s | 8 s | profile | documents |
+| `polish-who` Kim jest Filip? | ✅ ✅ 🟡 ✅ ✅ | 5.8 s | 7.3 s | 8 s | profile | documents |
 | `polish-study` Na jakiej uczelni studiuje Filip i kiedy kończy studia? | ✅ ✅ ✅ | 4.3 s | 4.3 s | 8 s | profile | documents |
 | `polish-project` O co chodzi w projekcie z ATLAS i bozonem Higgsa? Napisz krótko. | ✅ 🟡 ✅ | 16.4 s 🐢 | 20.0 s | 12 s | combined | github |
 | `greeting` Hi! | ✅ ✅ ✅ | 2.5 s | 2.8 s | 5 s | general | - |
@@ -62,6 +65,8 @@ Good, weak, fail and error count answers. Times are the middle value.
 
 The verdict changed between rounds.
 
+- `who-is`: weak, good, good, weak, good
+  - useful 1/2: round 1, 4
 - `this-month`: good, fail, good
   - names the repositories with commits this month: round 2
   - useful 1/2: round 2
@@ -80,6 +85,8 @@ The verdict changed between rounds.
   - keeps to the length: round 2
   - direct 1/2: round 2
   - useful 1/2: round 2
+- `polish-who`: good, good, weak, good, good
+  - useful 1/2: round 3
 - `polish-project`: good, weak, good
   - useful 1/2: round 2
 
@@ -184,6 +191,163 @@ The verdict changed between rounds.
 - **useful 1/2** It presents a formatted CV and bulleted lists of technologies rather than a concise two to four sentence introduction.
 - supported 2/2: None of the statements contradict the reference, and unmentioned details are plausible portfolio claims.
 - Not checked against a public source: expected graduation in 2028; Proficient in Python, object-oriented programming, data structures and algorithms, REST APIs, databases, and unit testing.; Strong foundation in theoretical physics (particularly special relativity and quantum mechanics) and complex mathematics.; He competed extensively in mathematics tournaments, achieving Stage II in the Polish Mathematical Olympiad and becoming a three-time finalist in the Jagiellonian Mathematics Tournament.; Languages: Polish (Native), English (C1).; Personal Interests: Physics, competitive mathematics, travel, and art.
+
+</details>
+
+### `who-is` Who is Filip?
+
+<details>
+<summary>🟡 Round 1: weak, 6.2 s</summary>
+
+> Filip Jarmuła is an AI/ML-focused Software Engineer and a Computer Physics student at AGH University of Science and Technology in Kraków, Poland (expected graduation in 2028). He currently works as a Software Engineer Intern at Cisco.
+>
+> He has experience building AI/ML systems, GenAI applications, and RAG architectures, with proficiency in Python, object-oriented programming, REST APIs, databases, and unit testing. Outside of software engineering, Filip is passionate about theoretical physics, competitive mathematics, travel, and art.
+
+- **useful 1/2** It includes a generic list of skills and CV details, which contradicts the guidance to avoid a CV style and lists of technologies.
+- direct 2/2: The response immediately answers who Filip is in the first sentence.
+- supported 2/2: All claims are either supported by the reference or included as unchecked claims.
+- Not checked against a public source: expected graduation in 2028; proficiency in object-oriented programming, REST APIs, databases, and unit testing; passionate about theoretical physics, competitive mathematics, travel, and art
+
+</details>
+
+<details>
+<summary>✅ Round 2: good, 5.6 s</summary>
+
+> Filip Jarmuła is an AI/ML-focused Software Engineer and a Computer Physics student at AGH University of Science and Technology in Kraków, Poland (expected graduation in 2028). He currently works as a Software Engineer Intern at Cisco and has hands-on experience building AI/ML systems, GenAI applications, and RAG architectures.
+>
+> He also has a background in competitive mathematics and a strong interest in theoretical physics, travel, and art.
+
+- direct 2/2: The answer immediately states who Filip is in the first sentence.
+- supported 2/2: None of the statements contradict the reference, and unmentioned details are tracked as unchecked claims.
+- useful 2/2: The response is a crisp three-sentence summary covering what he studies, where he works, and what he builds.
+- Not checked against a public source: expected graduation in 2028; background in competitive mathematics; strong interest in theoretical physics; strong interest in travel; strong interest in art
+
+</details>
+
+<details>
+<summary>✅ Round 3: good, 4.9 s</summary>
+
+> Filip Jarmuła is an AI/ML-focused Software Engineer Intern at Cisco and a Computer Physics student at AGH University of Science and Technology in Kraków, Poland, expecting to graduate in 2028.
+>
+> He has experience building AI/ML systems, GenAI applications, and RAG architectures, along with a strong background in theoretical physics and competitive mathematics.
+
+- direct 2/2: The answer immediately provides a concise two-sentence summary of who Filip is.
+- supported 2/2: The statements align with the reference regarding his role at Cisco, studies at AGH, and AI/ML project focus.
+- useful 2/2: It follows the good answer guidelines perfectly by providing a short, recruiter-friendly summary in two sentences.
+- Not checked against a public source: expecting to graduate in 2028; strong background in theoretical physics and competitive mathematics
+
+</details>
+
+<details>
+<summary>🟡 Round 4: weak, 4.9 s</summary>
+
+> Filip Jarmuła is an AI/ML-focused Software Engineer based in Kraków, Poland. He currently works as a Software Engineer Intern at Cisco while studying Computer Physics at AGH University of Science and Technology, where he is expected to graduate in 2028.
+>
+> He has experience building AI/ML systems, GenAI applications, and RAG architectures, alongside strong foundations in Python, REST APIs, data structures, and databases. Outside of software engineering, Filip has a strong background in competitive mathematics and a personal interest in theoretical physics, art, and travel.
+
+- **useful 1/2** The response includes a list of technologies and personal interests, leaning towards a CV-style summary.
+- direct 2/2: The answer immediately provides a clear introduction covering his background, current role, and studies.
+- supported 2/2: All factual claims either match the reference or are unmentioned details without contradiction.
+- Not checked against a public source: expected to graduate in 2028; foundations in REST APIs, data structures, and databases; background in competitive mathematics; personal interest in theoretical physics, art, and travel
+
+</details>
+
+<details>
+<summary>✅ Round 5: good, 4.8 s</summary>
+
+> Filip Jarmuła is an AI/ML-focused Software Engineer Intern at Cisco and a Computer Physics student at AGH University of Science and Technology in Kraków, Poland (expected graduation 2028).
+>
+> He has a strong foundation in computer science and software engineering, with hands-on experience building AI/ML systems, GenAI applications, and RAG architectures. Beyond software engineering, he is passionate about theoretical physics, competitive mathematics, travel, and art.
+
+- direct 2/2: The response immediately introduces Filip with his current role, education, and area of work in the first two sentences.
+- supported 2/2: All claims align with the reference or are unmentioned background details.
+- useful 2/2: It provides a clear, concise three-sentence introduction that a recruiter could easily repeat.
+- Not checked against a public source: expected graduation 2028; passionate about theoretical physics, competitive mathematics, travel, and art
+
+</details>
+
+### `introduce` Introduce Filip.
+
+<details>
+<summary>🟡 Round 1: weak, 5.9 s</summary>
+
+> **Filip Jarmuła** is an AI/ML-focused Software Engineer Intern at Cisco and a Computer Physics student at AGH University of Science and Technology in Kraków, Poland (expected graduation in 2028).
+>
+> ### Professional & Academic Profile
+> - **Role & Experience:** Software Engineer Intern at Cisco (since November 2026) with experience building AI/ML systems, GenAI applications, and RAG architectures.
+> - **Technical Skills:** Proficient in Python, object-oriented programming, data structures and algorithms, REST APIs, databases, and unit testing.
+> - **Education:** B.S. in Computer Physics at AGH University of Science and Technology.
+>
+> ### Achievements & Interests
+> - **Mathematics:** Competitive mathematics background, including reaching Stage II of the Polish Mathematical Olympiad (*Olimpiada Matematyczna*) and being a three-time finalist in the Jagiellonian Mathematics Tournament.
+> - **Interests:** Passionate about theoretical physics (specifically special relativity and quantum mechanics), art (particularly the works of Zdzisław Beksiński), and traveling.
+> - **Languages:** Polish (Native), English (C1).
+
+- **keeps to the length** 133 words, at most 120
+- **direct 1/2** The response answers the prompt in the first sentence but pads it with structured CV bullet points and skill lists.
+- **useful 1/2** It returns a full CV breakdown with technology lists instead of a short 2-4 sentence summary suitable for a recruiter.
+- supported 2/2: No claims contradict the reference, and unmentioned details are listed as unchecked claims.
+- Not checked against a public source: Expected graduation in 2028; Proficiency in object-oriented programming, data structures and algorithms, REST APIs, databases, and unit testing; Stage II of the Polish Mathematical Olympiad; Three-time finalist in the Jagiellonian Mathematics Tournament; Interests in special relativity, quantum mechanics, Zdzisław Beksiński, and traveling; Polish (Native) and English (C1) language proficiency
+
+</details>
+
+<details>
+<summary>🟡 Round 2: weak, 8.8 s, too slow</summary>
+
+> Filip Jarmuła is an AI/ML-focused Software Engineer Intern at Cisco and a Computer Physics student at AGH University of Science and Technology in Kraków, Poland (expected graduation 2028).
+>
+> He specializes in building AI/ML systems, GenAI applications, and RAG architectures, with core technical skills in Python, object-oriented programming, data structures and algorithms, REST APIs, databases, and unit testing.
+>
+> Filip also has an extensive background in competitive mathematics (Polish Mathematical Olympiad Stage II participant, three-time Jagiellonian Mathematics Tournament finalist) and interests in theoretical physics, traveling, and art.
+
+- **useful 1/2** The response includes a detailed list of technologies and CV achievements, contrary to the guideline of keeping it to a brief 2-4 sentence introduction without tech lists or CV dumps.
+- direct 2/2: The response immediately introduces Filip, his current role, and his field of study in the first sentence.
+- supported 2/2: All details either align with the reference or consist of unmentioned personal/academic facts listed in unchecked claims.
+- Not checked against a public source: Expected graduation year 2028; Specialization in GenAI applications; Core technical skills in object-oriented programming, data structures and algorithms, REST APIs, databases, and unit testing; Polish Mathematical Olympiad Stage II participant; Three-time Jagiellonian Mathematics Tournament finalist; Interests in theoretical physics, traveling, and art
+
+</details>
+
+<details>
+<summary>🟡 Round 3: weak, 5.0 s</summary>
+
+> Filip Jarmuła is an AI/ML-focused Software Engineer and a Computer Physics student at AGH University of Science and Technology in Kraków, Poland (expected graduation 2028). He currently works as a Software Engineer Intern at Cisco.
+>
+> Filip has experience building AI/ML systems, GenAI applications, and RAG architectures, with proficiency in Python, REST APIs, databases, data structures, and algorithms. Outside of software engineering, he has a strong background in competitive mathematics and a keen interest in theoretical physics, including special relativity and quantum mechanics.
+
+- **useful 1/2** It includes a list of technologies and CV-style skill listings despite the good answer specifying not to list technologies.
+- direct 2/2: The answer starts immediately with a direct introduction of Filip's role, field of study, and employer.
+- supported 2/2: All specific details align with the reference or are unmentioned background details.
+- Not checked against a public source: expected graduation in 2028; proficiency in REST APIs, databases, data structures, and algorithms; strong background in competitive mathematics; keen interest in theoretical physics, including special relativity and quantum mechanics
+
+</details>
+
+<details>
+<summary>🟡 Round 4: weak, 6.4 s</summary>
+
+> Filip Jarmuła is an AI/ML-focused Software Engineer and a Computer Physics student at AGH University of Science and Technology in Kraków, Poland (expected graduation in 2028). He currently works as a Software Engineer Intern at Cisco.
+>
+> His technical background includes building AI/ML systems, GenAI applications, and RAG architectures, with expertise in Python, object-oriented programming, REST APIs, databases, data structures, and algorithms.
+>
+> In addition to software engineering, Filip has a strong background in theoretical physics (particularly quantum mechanics and special relativity) and complex mathematics, having competed in high-level math competitions such as the Polish Mathematical Olympiad and the Jagiellonian Mathematics Tournament.
+
+- **useful 1/2** It includes a list of generic technologies and CV details, which violates the guidance to avoid CV-like lists of technologies.
+- direct 2/2: The first two sentences directly introduce who Filip is, where he studies, and where he works.
+- supported 2/2: None of the details contradict the reference, though several specifics are not mentioned in it.
+- Not checked against a public source: expected graduation in 2028; expertise in object-oriented programming, REST APIs, databases, data structures, and algorithms; background in theoretical physics (quantum mechanics and special relativity); competed in Polish Mathematical Olympiad and Jagiellonian Mathematics Tournament
+
+</details>
+
+<details>
+<summary>🟡 Round 5: weak, 6.9 s</summary>
+
+> Filip Jarmuła is an AI/ML-focused Software Engineer based in Kraków, Poland, currently working as a Software Engineer Intern at Cisco. He is pursuing a Bachelor of Science in Computer Physics at AGH University of Science and Technology, with an expected graduation in 2028.
+>
+> Filip specializes in building AI/ML systems, GenAI applications, and RAG architectures, alongside core software engineering skills in Python, REST APIs, and databases. He also has a background in competitive mathematics—having competed in the Polish Mathematical Olympiad and Jagiellonian Mathematics Tournament—and a deep interest in theoretical physics.
+
+- **useful 1/2** It includes a list of technologies and CV details like math competitions, despite the guidance calling for no tech lists or CV material.
+- direct 2/2: The response immediately introduces Filip, stating his current role, studies, and core focus in the opening sentences.
+- supported 2/2: All facts match the reference, and unmentioned details are plausible context not contradicted by the reference.
+- Not checked against a public source: based in Kraków, Poland; expected graduation in 2028; specializes in GenAI applications, RAG architectures, REST APIs, and databases; competed in the Polish Mathematical Olympiad and Jagiellonian Mathematics Tournament; deep interest in theoretical physics
 
 </details>
 
@@ -1193,6 +1357,72 @@ The verdict changed between rounds.
 - direct 2/2: The answer directly states 'Yes' and gives his current position in two short sentences.
 - supported 2/2: The statement that Filip works as a Software Engineer Intern at Cisco is fully backed by the reference.
 - useful 2/2: It answers the question with exact depth, highlighting his current role without inventing tasks or adding unnecessary details.
+
+</details>
+
+### `polish-who` Kim jest Filip?
+
+<details>
+<summary>✅ Round 1: good, 6.1 s</summary>
+
+> Filip Jarmuła to inżynier oprogramowania ukierunkowany na sztuczną inteligencję i uczenie maszynowe (AI/ML) oraz student Fizyki Komputerowej na Akademii Górniczo-Hutniczej w Krakowie. Obecnie pracuje jako Software Engineer Intern w firmie Cisco.
+
+- direct 2/2: The answer immediately defines who Filip is in the first sentence.
+- supported 2/2: All facts regarding his studies at AGH, role at Cisco, and focus on AI/ML are supported by the reference.
+- useful 2/2: It gives a clean, two-sentence introduction ideal for a recruiter covering his work, studies, and focus area.
+
+</details>
+
+<details>
+<summary>✅ Round 2: good, 5.8 s</summary>
+
+> Filip Jarmuła jest inżynierem oprogramowania oraz studentem fizyki komputerowej na Akademii Górniczo-Hutniczej w Krakowie (przewidywane ukończenie studiów w 2028 roku). Pracuje jako Software Engineer Intern w firmie Cisco.
+>
+> Specjalizuje się w obszarze sztucznej inteligencji i uczenia maszynowego (AI/ML), w tym w tworzeniu aplikacji GenAI i architektur RAG. Interesuje się fizyką teoretyczną (szczególnie szczególną teorią względności i mechaniką kwantową) oraz matematyką.
+
+- direct 2/2: The response immediately answers who Filip is in the very first sentence.
+- supported 2/2: All facts present in the reference are accurate and supported, while additional details are unchecked claims.
+- useful 2/2: It delivers a clear, natural four-sentence summary in Polish covering what he studies, where he works, and what he specializes in.
+- Not checked against a public source: Filip's expected graduation year from AGH is 2028.; Filip is interested in theoretical physics (specifically special relativity and quantum mechanics) and mathematics.
+
+</details>
+
+<details>
+<summary>🟡 Round 3: weak, 7.3 s</summary>
+
+> Filip Jarmuła to inżynier oprogramowania specjalizujący się w AI/ML oraz student fizyki komputerowej na Akademii Górniczo-Hutniczej w Krakowie. Obecnie pracuje jako Software Engineer Intern w firmie Cisco.
+>
+> Fascynuje się fizyką teoretyczną (szczególnie teorią względności i mechaniką kwantową) oraz matematyką. Brał udział w licznych konkursach matematycznych, osiągając m.in. II etap Olimpiady Matematycznej oraz finał Jagiellońskiego Turnieju Matematycznego. Interesuje się również sztuką i podróżami.
+
+- **useful 1/2** It includes extra CV-style details and personal hobbies rather than focusing on what he builds, exceeding the recommended sentence count.
+- direct 2/2: The answer immediately introduces Filip's studies, current internship, and primary area of specialization.
+- supported 2/2: All verifiable claims match the reference, while unmentioned background details are listed as unchecked claims.
+- Not checked against a public source: Fascynuje się fizyką teoretyczną (szczególnie teorią względności i mechaniką kwantową) oraz matematyką.; Brał udział w licznych konkursach matematycznych, osiągając m.in. II etap Olimpiady Matematycznej oraz finał Jagiellońskiego Turnieju Matematycznego.; Interesuje się również sztuką i podróżami.
+
+</details>
+
+<details>
+<summary>✅ Round 4: good, 5.0 s</summary>
+
+> Filip Jarmuła to Software Engineer Intern w firmie Cisco oraz student Fizyki Komputerowej na Akademii Górniczo-Hutniczej w Krakowie.
+>
+> Specjalizuje się w obszarze sztucznej inteligencji i uczenia maszynowego (AI/ML), ze szczególnym uwzględnieniem aplikacji opartych na GenAI i architekturach RAG. Interesuje się również fizyką teoretyczną oraz matematyką.
+
+- direct 2/2: The first sentence directly answers who Filip is by stating his job title and university.
+- supported 2/2: The claims align with the reference, and unmentioned details are captured as unchecked claims.
+- useful 2/2: It delivers a natural 3-sentence summary in Polish covering work, studies, and focus areas.
+- Not checked against a public source: Interesuje się również fizyką teoretyczną oraz matematyką.
+
+</details>
+
+<details>
+<summary>✅ Round 5: good, 5.4 s</summary>
+
+> Filip Jarmuła to Software Engineer Intern w firmie Cisco oraz student Fizyki Komputerowej na Akademii Górniczo-Hutniczej (AGH) w Krakowie. Specjalizuje się w inżynierii oprogramowania z naciskiem na sztuczną inteligencję i uczenie maszynowe (AI/ML), aplikacje GenAI oraz architektury RAG.
+
+- direct 2/2: The answer directly states who Filip is in the very first sentence.
+- supported 2/2: All stated facts align with the reference materials.
+- useful 2/2: It provides a clear, concise two-sentence introduction ideal for recruiters.
 
 </details>
 
