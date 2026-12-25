@@ -242,8 +242,10 @@ class QuestionTests(unittest.TestCase):
         questions = {question["id"]: question for question in load_questions(None)}
         cases = {
             "who-is": (
-                "Filip studies Computer Physics at AGH, is an intern at Cisco and "
-                "enjoys studying mathematics.",
+                (
+                    "Filip studies Computer Physics at AGH, is an intern at Cisco and "
+                    "enjoys studying mathematics."
+                ),
                 "Filip is a student in Applied Computer Science at AGH and an intern at Cisco.",
             ),
             "polish-who": (
