@@ -25,7 +25,7 @@ TONE_PATH = PUBLIC_DIR / "portrait-tone.png"
 DISPLAY_FONT = PUBLIC_DIR / "fonts" / "portrait-display.woff2"
 TEXT_FONT = PUBLIC_DIR / "fonts" / "nunito-sans.woff2"
 
-STONE = "#9b9184"
+STONE = "#b8a384"
 CREAM = "#fbf6ea"
 BROWN = "#231208"
 

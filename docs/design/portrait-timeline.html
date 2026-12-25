@@ -109,7 +109,7 @@ class Vel{constructor(root,fn){this.v=0;this.to=0;this.out=$("output",root);this
 const s=$("#s"),d=new Dots($("canvas")),ans=$("#ans"),h2=$(".head h2"),path=$(".path"),labs=$$(".lab"),evs=$(".evs"),ev=evHTML(evs),btn=$("#apart");
 let p=0,cx,cy,k,mode="portrait",v;const T=[];ans.textContent=INTRO;
 /* colours */
-const ph=(c)=>({g:"#9b9184",ink:"#231208",btn:c,btnt:"#fbf6ea",c:["#fbf6ea","#fbf6ea",c,c,"#231208","#231208"],rest:["#231208","#231208"]});
+const ph=(c)=>({g:"#b8a384",ink:"#231208",btn:c,btnt:"#fbf6ea",c:["#fbf6ea","#fbf6ea",c,c,"#231208","#231208"],rest:["#231208","#231208"]});
 const PAL={Fern:ph("#004e10"),Rowan:ph("#8d020c"),Crocus:ph("#6902a7")};let pal=new URLSearchParams(location.search).get("c")||"Fern",heat=0;
 const HUE=[[420,300],[460,265],[490,215],[530,150],[560,122],[580,95],[600,66],[620,45],[660,27]];
 const hue=l=>{l=Math.max(420,Math.min(660,l));const i=Math.max(1,HUE.findIndex(h=>h[0]>=l)),[a,b]=HUE[i-1],[c,e]=HUE[i];return b+(e-b)*(l-a)/(c-a)};
