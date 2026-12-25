@@ -23,8 +23,15 @@ ROUTER_PROMPT = load_prompt("ROUTER_PROMPT.md").format(
 
 def format_context(documents: list[Document]) -> str:
     def format_document(document: Document) -> str:
+        # Pieces indexed earlier have no heading.
         page = document.metadata.get("page")
-        label = "Document context" + (f", page {page}" if page else "")
+        parts = (
+            document.metadata.get("file_name"),
+            document.metadata.get("heading"),
+            f"page {page}" if page else None,
+        )
+        names = ", ".join(part for part in parts if part)
+        label = "Document context" + (f": {names}" if names else "")
         return f"[{label}]\n{document.page_content}"
 
     return "\n\n".join(map(format_document, documents))

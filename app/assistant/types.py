@@ -17,6 +17,13 @@ class ChatMessage(BaseModel):
 class RouteDecision(BaseModel):
     route: Route
     retrieval_mode: RetrievalMode = "focused"
+    search_query: str = Field(
+        default="",
+        description=(
+            "The latest question as one complete English question that makes sense "
+            "without the conversation. Used to search the notes about Filip."
+        ),
+    )
 
 
 class SourceInfo(BaseModel):
