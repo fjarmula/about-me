@@ -13,6 +13,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 
 from app.core import config
 from app.custom_types import (
+    AgentConfigurationError,
     AssistantAnswer,
     ChatMessage,
     GroundedAnswer,
@@ -22,7 +23,6 @@ from app.custom_types import (
     SourceEvent,
     SourceInfo,
     StepEvent,
-    AgentConfigurationError,
 )
 from app.github_mcp import get_github_tools
 from app.routing import classify_question

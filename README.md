@@ -181,11 +181,17 @@ npx vercel dev
 ## Run Tests
 
 The test suite uses Python's standard library and does not call Gemini, GitHub, or a
-real Qdrant service:
+real Qdrant service. GitHub Actions runs these commands on every pull request and on
+every push to `main`:
 
 ```bash
-uv run python -m unittest discover -v
+uv sync --locked
+uv run ruff check
+uv run ruff format --check
+uv run python -m unittest discover
 ```
+
+`uv run ruff check --fix` and `uv run ruff format` fix most findings.
 
 Tests cover routing, focused and broad retrieval, ingestion metadata, Markdown
 discovery, deterministic IDs, quota retries, and collection replacement safety.

@@ -13,9 +13,7 @@ from app.vector_db import (
 
 class VectorDatabaseTests(unittest.TestCase):
     def test_extracts_embedding_quota_retry_delay(self) -> None:
-        error = RuntimeError(
-            "429 RESOURCE_EXHAUSTED. Please retry in 29.537 seconds."
-        )
+        error = RuntimeError("429 RESOURCE_EXHAUSTED. Please retry in 29.537 seconds.")
 
         self.assertEqual(retry_delay(error), 31)
         self.assertIsNone(retry_delay(RuntimeError("Connection failed")))
@@ -27,9 +25,7 @@ class VectorDatabaseTests(unittest.TestCase):
         get_embeddings: Mock,
         sleep: Mock,
     ) -> None:
-        quota_error = RuntimeError(
-            "429 RESOURCE_EXHAUSTED. Please retry in 2.2s."
-        )
+        quota_error = RuntimeError("429 RESOURCE_EXHAUSTED. Please retry in 2.2s.")
         get_embeddings.return_value.embed_documents.side_effect = [
             quota_error,
             [[0.1, 0.2]],
@@ -72,7 +68,7 @@ class VectorDatabaseTests(unittest.TestCase):
         create_call = client.create_collection.call_args.kwargs
         self.assertEqual(create_call["vectors_config"].size, 2)
         upload_call = client.upload_points.call_args.kwargs
-        point = list(upload_call["points"])[0]
+        point = next(iter(upload_call["points"]))
         self.assertEqual(point.id, "document-id")
         self.assertEqual(point.vector, [0.1, 0.2])
         self.assertEqual(point.payload["metadata"], {"source": "profile.md"})

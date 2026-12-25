@@ -2,9 +2,9 @@ import logging
 import math
 import re
 import time
+from collections.abc import Sequence
 from functools import lru_cache
 from pathlib import Path
-from typing import Sequence
 
 from langchain_core.documents import Document
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
@@ -74,7 +74,7 @@ def retry_delay(error: Exception) -> int | None:
     match = re.search(
         r"retry(?:Delay)?[^0-9]*([0-9]+(?:\.[0-9]+)?)(?:s\b|\s*seconds?)",
         message,
-        re.I,
+        re.IGNORECASE,
     )
     return math.ceil(float(match.group(1))) + 1 if match else 60
 

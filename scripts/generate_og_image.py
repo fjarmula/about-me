@@ -4,7 +4,6 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-
 WIDTH = 1200
 HEIGHT = 627
 OUTPUT_PATH = Path(__file__).parents[1] / "public" / "static" / "og_image.png"
