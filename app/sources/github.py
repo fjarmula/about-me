@@ -36,6 +36,7 @@ _SEARCH_TOOLS = {"search_code", "search_repositories"}
 _SCOPE = re.compile(r"(?:repo|org|user):", re.IGNORECASE)
 _QUALIFIER = re.compile(r"(repo|org|user):([\w.-]+)(?:/([\w.-]+))?", re.IGNORECASE)
 _NAME = re.compile(r"[A-Za-z0-9._-]+")
+_LINK = re.compile(r"https?://\S+")
 
 
 def is_github_configured() -> bool:
@@ -156,11 +157,14 @@ def restrict_arguments(
 
 
 async def _call(tool: BaseTool, arguments: dict[str, Any]) -> Any:
+    # The MCP tool would otherwise return its errors as if they were results.
+    strict = tool.model_copy(update={"handle_tool_error": False})
     try:
         async with asyncio.timeout(config.GITHUB_CALL_TIMEOUT):
-            return await tool.ainvoke(arguments)
-    except ToolException:
-        raise
+            return await strict.ainvoke(arguments)
+    except ToolException as exc:
+        # GitHub's errors can link to account settings; visitors must not see that.
+        raise ToolException(_LINK.sub("[link]", str(exc))) from exc
     except Exception as exc:
         # Any other error would end the whole answer.
         logger.warning("GitHub tool %s failed", tool.name, exc_info=True)
@@ -183,11 +187,9 @@ def _read_results(content: Any) -> dict[str, Any]:
 
 async def _search(tool: BaseTool, calls: list[dict[str, Any]]) -> str:
     """Run the searches at the same time and use those that worked."""
-    # The MCP tool would otherwise return its errors as if they were results.
-    strict = tool.model_copy(update={"handle_tool_error": False})
 
     async def search_one(arguments: dict[str, Any]) -> dict[str, Any]:
-        content = await _call(strict, arguments)
+        content = await _call(tool, arguments)
         try:
             return _read_results(content)
         except (ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:

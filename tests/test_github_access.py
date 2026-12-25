@@ -272,6 +272,22 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(message.status, "error")
 
 
+class ErrorTests(unittest.IsolatedAsyncioTestCase):
+    async def test_a_refused_read_is_an_error_without_links(self) -> None:
+        async def refuse(**_):
+            raise ToolException("GET https://api.github.com/x: 403 see https://a.b/1")
+
+        tool = make_tool("get_file_contents", refuse)
+        tool.handle_tool_error = True
+        call = {"type": "tool_call", "id": "1", "name": "t", "args": {"repo": "a"}}
+
+        message = await github.restrict_tool(tool).ainvoke(call)
+
+        self.assertEqual(message.status, "error")
+        self.assertIn("403", message.content)
+        self.assertNotIn("http", message.content)
+
+
 class DescriptionTests(unittest.TestCase):
     def test_tools_name_the_shared_repositories(self) -> None:
         for name in sorted(github._ALLOWED_TOOLS):
