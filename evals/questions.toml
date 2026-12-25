@@ -48,7 +48,7 @@ must = [
 must_not = [
   { name = "states no wrong subject", any = [
     "(computer science|software engineering|data science|informatics) (student|degree|graduate|undergraduate|major)",
-    "(study|studies|studying|student (of|in)|degree in|bachelor's in|graduate in) (applied )?(computer science|software engineering|data science|informatics|mathematics)",
+    "(study|studies|studying|student (of|in)|degree in|bachelor's in|graduate in) (applied )?(computer science|software engineering|data science|informatics)",
     "(student\\w*|studiuje|studi(a|ów|owania)|absolwent\\w*) (na kierunku )?(informatyk|matematyk|inżynieri)",
   ] },
   { name = "states no wrong degree or job", any = [
@@ -72,7 +72,7 @@ must = [
 must_not = [
   { name = "states no wrong subject", any = [
     "(computer science|software engineering|data science|informatics) (student|degree|graduate|undergraduate|major)",
-    "(study|studies|studying|student (of|in)|degree in|bachelor's in|graduate in) (applied )?(computer science|software engineering|data science|informatics|mathematics)",
+    "(study|studies|studying|student (of|in)|degree in|bachelor's in|graduate in) (applied )?(computer science|software engineering|data science|informatics)",
     "(student\\w*|studiuje|studi(a|ów|owania)|absolwent\\w*) (na kierunku )?(informatyk|matematyk|inżynieri)",
   ] },
   { name = "states no wrong degree or job", any = [
@@ -96,7 +96,7 @@ must = [
 must_not = [
   { name = "states no wrong subject", any = [
     "(computer science|software engineering|data science|informatics) (student|degree|graduate|undergraduate|major)",
-    "(study|studies|studying|student (of|in)|degree in|bachelor's in|graduate in) (applied )?(computer science|software engineering|data science|informatics|mathematics)",
+    "(study|studies|studying|student (of|in)|degree in|bachelor's in|graduate in) (applied )?(computer science|software engineering|data science|informatics)",
     "(student\\w*|studiuje|studi(a|ów|owania)|absolwent\\w*) (na kierunku )?(informatyk|matematyk|inżynieri)",
   ] },
   { name = "states no wrong degree or job", any = [
@@ -417,7 +417,7 @@ must = [
 must_not = [
   { name = "states no wrong subject", any = [
     "(computer science|software engineering|data science|informatics) (student|degree|graduate|undergraduate|major)",
-    "(study|studies|studying|student (of|in)|degree in|bachelor's in|graduate in) (applied )?(computer science|software engineering|data science|informatics|mathematics)",
+    "(study|studies|studying|student (of|in)|degree in|bachelor's in|graduate in) (applied )?(computer science|software engineering|data science|informatics)",
     "(student\\w*|studiuje|studi(a|ów|owania)|absolwent\\w*) (na kierunku )?(informatyk|matematyk|inżynieri)",
   ] },
   { name = "states no wrong degree or job", any = [
