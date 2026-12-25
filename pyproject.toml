@@ -12,6 +12,7 @@ dependencies = [
   "langchain-qdrant>=1.1.0",
   "langchain-text-splitters>=1.1.2",
   "markdown-it-py>=4.2.0",
+  "math-core>=0.9.1,<0.10",
   "pillow>=11.0.0",
   "pypdf>=6.15.0",
   "python-dotenv>=1.2.2",

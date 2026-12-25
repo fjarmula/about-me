@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.12.*"
 
 [[package]]
@@ -16,6 +16,7 @@ dependencies = [
     { name = "langchain-qdrant" },
     { name = "langchain-text-splitters" },
     { name = "markdown-it-py" },
+    { name = "math-core" },
     { name = "pillow" },
     { name = "pypdf" },
     { name = "python-dotenv" },
@@ -33,6 +34,7 @@ requires-dist = [
     { name = "langchain-qdrant", specifier = ">=1.1.0" },
     { name = "langchain-text-splitters", specifier = ">=1.1.2" },
     { name = "markdown-it-py", specifier = ">=4.2.0" },
+    { name = "math-core", specifier = ">=0.9.1,<0.10" },
     { name = "pillow", specifier = ">=11.0.0" },
     { name = "pypdf", specifier = ">=6.15.0" },
     { name = "python-dotenv", specifier = ">=1.2.2" },
@@ -650,6 +652,24 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/2f/e1/78ee7a023dac597a5825441ebd17170785a9dab23de95d2c7508ade94e0e/markupsafe-3.0.3-cp312-cp312-win32.whl", hash = "sha256:d88b440e37a16e651bda4c7c2b930eb586fd15ca7406cb39e211fcff3bf3017d", size = 14540, upload-time = "2025-09-27T18:36:38.761Z" },
     { url = "https://files.pythonhosted.org/packages/aa/5b/bec5aa9bbbb2c946ca2733ef9c4ca91c91b6a24580193e891b5f7dbe8e1e/markupsafe-3.0.3-cp312-cp312-win_amd64.whl", hash = "sha256:26a5784ded40c9e318cfc2bdb30fe164bdb8665ded9cd64d500a34fb42067b1c", size = 15105, upload-time = "2025-09-27T18:36:39.701Z" },
     { url = "https://files.pythonhosted.org/packages/e5/f1/216fc1bbfd74011693a4fd837e7026152e89c4bcf3e77b6692fba9923123/markupsafe-3.0.3-cp312-cp312-win_arm64.whl", hash = "sha256:35add3b638a5d900e807944a078b51922212fb3dedb01633a8defc4b01a3c85f", size = 13906, upload-time = "2025-09-27T18:36:40.689Z" },
+]
+
+[[package]]
+name = "math-core"
+version = "0.9.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/4b/b4/1e2e811ba4d7a0b4bf5dd56dbb16edf512bd4533b1b9fc966f574cad3399/math_core-0.9.1.tar.gz", hash = "sha256:6e94211385358ea5158cb34bc2d8b06d29a972af93e0326a0df8ab3bce4afb26", size = 248461, upload-time = "2026-12-09T22:53:08.993Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/af/4d/f6e17b6252d7b2e214d61a4110ffdd05c367e47bdfdb35e467d7bad81cca/math_core-0.9.1-cp310-abi3-macosx_10_12_x86_64.whl", hash = "sha256:e1ce63084e0114702ffc62a3338da6effbe0da74495b72b74dbd27b2be42fc20", size = 417248, upload-time = "2026-12-09T22:52:42.295Z" },
+    { url = "https://files.pythonhosted.org/packages/77/88/a7a9430c091c7d030be034b43ca464ef02af07590720bd4f8338e0daf904/math_core-0.9.1-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:a7f5d812a384b4e2dfa7b05506d1ec6ab7cb162647808511b663c8fcd933bdb1", size = 399080, upload-time = "2026-12-09T22:52:43.532Z" },
+    { url = "https://files.pythonhosted.org/packages/d6/52/8f992c5a1fee30ee28723a53381014ce2fbbf5d9662ff7a01adaffa3fde6/math_core-0.9.1-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:c2aa71247fb11f7abe94af9569d0d31d29654897eb2d47f72556fbeda2280c25", size = 430493, upload-time = "2026-12-09T22:52:45.434Z" },
+    { url = "https://files.pythonhosted.org/packages/f4/90/68e42d1a9dfebe1233d09abcf6fbaee32c8a6c6d42aae57cc897c8a21466/math_core-0.9.1-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:46c117a832513966db67359cbb008aee30d961169852abf197b967910b766895", size = 434387, upload-time = "2026-12-09T22:52:47.604Z" },
+    { url = "https://files.pythonhosted.org/packages/c9/0b/b28ecb166b1b355dd56ce286c869d3d791c45f9e8f24c26db9893d3234d1/math_core-0.9.1-cp310-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:8baadc3178721549d6a7de5b6a7c8dceadd9d7670fec53806ef9e4cfa9f4d663", size = 608330, upload-time = "2026-12-09T22:52:49.06Z" },
+    { url = "https://files.pythonhosted.org/packages/d4/e0/ad863d5c32c4624f221670f3150e2edd25043f962c11a80f322b451fc87f/math_core-0.9.1-cp310-abi3-musllinux_1_2_armv7l.whl", hash = "sha256:7e230c1e6cde7317709d034cd6551f8db0a0ae41203b0f2ecc419e1887ad7708", size = 716875, upload-time = "2026-12-09T22:52:50.184Z" },
+    { url = "https://files.pythonhosted.org/packages/5d/3e/8efd2dcb7eab8c12be317aa974739001d96618d0595ae54c5d081766a942/math_core-0.9.1-cp310-abi3-musllinux_1_2_i686.whl", hash = "sha256:6c18a9b720d319598a984cd2a2c9ebdc007c4598050bf369afbab812d6266014", size = 670696, upload-time = "2026-12-09T22:52:51.445Z" },
+    { url = "https://files.pythonhosted.org/packages/92/0e/315dfbfbd02283a6bf732c515606de6486a9afe7bb390de30c6b64ae26c6/math_core-0.9.1-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:a278592332e780c0d4b37fc7db1344a48bcac3f388ba433faea218a4542e1e5c", size = 647500, upload-time = "2026-12-09T22:52:53.083Z" },
+    { url = "https://files.pythonhosted.org/packages/49/6e/0060732c2dedffdd6119f23e85cfc30407d92e2ea045b0080a74ebfa69d4/math_core-0.9.1-cp310-abi3-win_amd64.whl", hash = "sha256:1c01271e1c991883c07d87aeed354b0978923c4cd6705259c3eecb1702923151", size = 318386, upload-time = "2026-12-09T22:52:54.399Z" },
+    { url = "https://files.pythonhosted.org/packages/ea/97/915f2214e5dc2800c1a0d5554cd2623c1857e5bc12888bf69a42106a2e3c/math_core-0.9.1-cp310-abi3-win_arm64.whl", hash = "sha256:92b20d98d9813562c93e0d63008eca2ffe1c31422fc6e68e70366f43a71df5a3", size = 304091, upload-time = "2026-12-09T22:52:55.702Z" },
 ]
 
 [[package]]
