@@ -19,90 +19,105 @@
   <link rel="icon" type="image/svg+xml" href="/fj-favicon.svg?v={{ app_version }}">
   <link rel="icon" href="/fj-favicon.ico?v={{ app_version }}" sizes="any">
   <link rel="apple-touch-icon" href="/fj-apple-touch-icon.png?v={{ app_version }}">
+  <link rel="preload" href="/fonts/portrait-display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/nunito-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css?v={{ app_version }}">
+  {# Gives every module the version of the page, so browsers never mix old and new files. #}
+  <script type="importmap">
+    {"imports": {
+      {% for name in ["assistant", "dots", "layers", "random", "shapes", "stage", "timeline"] -%}
+      "/js/{{ name }}.js": "/js/{{ name }}.js?v={{ app_version }}"{{ "," if not loop.last }}
+      {% endfor %}
+    }}
+  </script>
 </head>
 <body>
-  <main class="shell">
-    <aside class="identity-rail">
-      <a class="brand" href="/">
-        <span class="mark">FJ</span>
-        <span>
-          <b>Filip Jarmuła</b>
-          <small>Software engineer portfolio</small>
-        </span>
-      </a>
+  <main id="page" tabindex="-1">
+    <div class="track">
+      <div id="pin">
+        <canvas
+          id="portrait"
+          role="img"
+          aria-label="Portrait of Filip made of dots, which also show how the assistant answers"
+          data-tone="/portrait-tone.png?v={{ app_version }}"
+        ></canvas>
 
-      <div class="rail-intro">
-        <p class="intro-label">A conversational portfolio</p>
-        <h1>Learn more about<br><em>Filip's work.</em></h1>
-        <p>Ask about his experience, technical interests, education, or the projects he has been building.</p>
-      </div>
+        {# Newest first. data-time is the distance from now, data-x runs from physics to software. #}
+        <ol id="steps" class="fade gone" aria-label="Timeline">
+          <li data-x="-0.13" data-time="0.2" data-title="Higgs hybrid" data-date="Dec 2026">
+            <span class="tag">atlas-higgs-hybrid<small>Dec 2026</small></span>
+            <p class="detail">Expert rules, a neural network and human review look for Higgs bosons in ATLAS open data.</p>
+          </li>
+          <li data-x="0.03" data-time="0.34" data-title="Cisco" data-date="since Nov 2026" data-now>
+            <span class="tag">Cisco<small>Engineer Intern, Nov 2026</small></span>
+            <p class="detail">Software Engineer Intern.</p>
+          </li>
+          <li data-x="0.1" data-time="0.47" data-title="Transformer from scratch" data-date="Jul 2026">
+            <span class="tag">character-level-transformer<small>Jul 2026</small></span>
+            <p class="detail">A language model that writes one character at a time, built from scratch in PyTorch.</p>
+          </li>
+          <li data-x="-0.06" data-time="0.6" data-title="Kraków from satellites" data-date="Jun 2026" data-side="left">
+            <span class="tag">Kraków from satellites<small>Jun 2026</small></span>
+            <p class="detail">How the city and its greenery changed, read from Sentinel-2 images.</p>
+          </li>
+          <li data-x="0.3" data-time="0.71" data-title="Stem framework" data-date="Apr 2026">
+            <span class="tag">stem_framework<small>Apr 2026</small></span>
+            <p class="detail">A coding agent modelled on stem cells, which adapts to the environment it lands in.</p>
+          </li>
+          <li data-x="0.1" data-time="0.84" data-title="Graph routing" data-date="Feb 2026">
+            <span class="tag">dynamic_graph_routing<small>Feb 2026</small></span>
+            <p class="detail">Pathfinding with help from a bidirectional LSTM.</p>
+          </li>
+          <li data-x="-0.29" data-time="0.93" data-title="Computer Physics" data-date="" data-side="left">
+            <span class="tag">Computer Physics, AGH<small>degree expected 2028</small></span>
+            <p class="detail">Bachelor's degree at AGH in Kraków, expected in 2028.</p>
+          </li>
+        </ol>
 
-      <div class="knowledge-panel">
-        <p>What you can explore</p>
-        <div class="knowledge-card {{ 'active' if documents_enabled else '' }}">
-          <span class="source-icon">CV</span>
-          <span>
-            <b>Background & experience</b>
-            <small>Education, skills and career interests</small>
-          </span>
-          <i aria-label="{{ 'Available' if documents_enabled else 'Unavailable' }}"></i>
+        <div id="layers" class="fade gone">
+          <p class="layer" data-layer="router"><b>Router</b><span></span></p>
+          <p class="layer" data-layer="documents"><b>Documents</b><span></span></p>
+          <p class="layer" data-layer="github"><b>GitHub</b><span></span></p>
         </div>
-        <div class="knowledge-card {{ 'active' if github_enabled else '' }}">
-          <span class="source-icon">GH</span>
-          <span>
-            <b>Projects on GitHub</b>
-            <small>Repositories, code and recent work</small>
-          </span>
-          <i aria-label="{{ 'Available' if github_enabled else 'Unavailable' }}"></i>
-        </div>
-      </div>
 
-      <div class="rail-footer">
-        <span class="online-dot"></span>
-        <span>
-          <b>{{ 'Available to chat' if chat_enabled else 'Setup required' }}</b>
-          <small>Answers grounded in Filip's work</small>
-        </span>
-      </div>
-    </aside>
+        <div id="copy">
+          <div class="words">
+            <div id="talk" class="swap" role="region" aria-label="Conversation" tabindex="0">
+              <div id="talk-inner">
+                <h1 id="name">Filip<br>Jarmuła</h1>
+                <p class="intro">Software Engineer Intern at Cisco. Studies Computer Physics at AGH in Kraków.</p>
+                <div id="turns" aria-live="polite" aria-relevant="additions"></div>
+              </div>
+            </div>
+            <div id="caption" class="swap off" aria-hidden="true">
+              <h2 class="swap"></h2>
+              <p class="answer swap"></p>
+              <p class="note swap"></p>
+            </div>
+          </div>
 
-    <section class="chat" aria-label="Chat with Filip's AI assistant">
-      <header class="chat-header">
-        <div>
-          <h2>Conversation</h2>
-          <span>Ask anything about Filip's work and background</span>
-        </div>
-        <div class="privacy-note"><span></span> Portfolio assistant</div>
-      </header>
-
-      <div class="messages" id="messages" aria-live="polite">
-        <div class="welcome" id="welcome">
-          <div class="orb" aria-hidden="true"><span>FJ</span></div>
-          <p class="welcome-label">Welcome</p>
-          <h2>What would you like to know?</h2>
-          <p>Explore Filip's background, technical decisions, and the projects he has been working on.</p>
-          <div class="suggestions" aria-label="Suggested questions">
-            <button type="button" data-question="What is Filip's professional background?"><span>About</span>Professional background</button>
-            <button type="button" data-question="What technologies does Filip work with?"><span>Skills</span>Technical toolkit</button>
-            <button type="button" data-question="What is Filip's latest GitHub project?"><span>Work</span>Latest project</button>
+          <form id="ask">
+            <textarea id="message" rows="1" maxlength="4000" placeholder="Ask about Filip" aria-label="Your question" enterkeyhint="send" required></textarea>
+            <button id="send" type="submit">Ask</button>
+          </form>
+          {% if not chat_enabled -%}
+          <p class="note setup">The assistant is not connected here, so questions will not get an answer.</p>
+          {% endif -%}
+          <div class="extras">
+            <div id="ideas" aria-label="Suggested questions" role="group">
+              <button type="button" class="plain">Where does he work?</button>
+              <button type="button" class="plain">What did he build last?</button>
+              <button type="button" class="plain">Does his physics reach his code?</button>
+              <button type="button" class="plain">Why physics?</button>
+            </div>
+            <button type="button" id="apart" class="plain">Take the assistant apart</button>
           </div>
         </div>
-      </div>
 
-      <div class="composer-wrap">
-        <form class="composer" id="chat-form">
-          <textarea id="message" rows="1" maxlength="4000" placeholder="Ask anything about Filip…" aria-label="Your message" required></textarea>
-          <button class="send" id="send" type="submit" aria-label="Send message">↑</button>
-        </form>
-        <div class="composer-meta">
-          <span>↵ Send</span>
-          <span>Shift + ↵ New line</span>
-          <span class="model-label">Thoughtful answers from verified sources</span>
-        </div>
+        <p id="hint" class="fade">Scroll for his timeline ↓</p>
       </div>
-    </section>
+    </div>
   </main>
-  <script src="/chat.js?v={{ app_version }}" defer></script>
+  <script src="/chat.js?v={{ app_version }}" type="module"></script>
 </body>
 </html>
