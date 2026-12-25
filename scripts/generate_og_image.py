@@ -240,7 +240,8 @@ def write_icons() -> list[Path]:
     return written
 
 
-def generate(image_path: Path = PUBLIC_DIR / "static" / "og_image.png") -> list[Path]:
+def generate() -> list[Path]:
+    image_path = PUBLIC_DIR / "static" / "og_image.png"
     preview_image().save(image_path, "PNG", optimize=True)
     return [image_path, *write_icons()]
 
