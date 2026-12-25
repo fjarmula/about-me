@@ -20,7 +20,7 @@ export function layerGeometry(width, height, { narrow, short, textEdge }) {
       question: { x: x - halfWidth * 0.75, y: y[0] - halfHeight * 0.75, radius: 20 },
     };
   }
-  const labelRoom = short ? 135 : 175;
+  const labelRoom = short ? 150 : 175;
   const left = textEdge + 16;
   const halfWidth = Math.min(
     width * 0.2,

@@ -73,7 +73,7 @@ export class Timeline {
     if (narrow) {
       this.scale = Math.min(height * (tiny ? 0.45 : 0.54), width);
       // The longest names are on the right.
-      this.x = width * (width < 340 ? 0.44 : 0.5);
+      this.x = width * (width < 340 ? 0.41 : 0.5);
     } else {
       // The steps reach 0.3 to both sides; the rest is room for their names.
       this.scale = Math.min(height * 0.84, (width - this.clearLeft) / 0.75);
