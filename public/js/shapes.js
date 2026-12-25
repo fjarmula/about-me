@@ -67,15 +67,13 @@ function portrait(image) {
 }
 
 /** A word in the accent colour in front of interference fringes. */
-function word(text, font, paintMore = () => {}) {
+function word(paint) {
   const width = 560;
   const height = 300;
   const data = pixels(width, height, (context) => {
-    context.font = font;
     context.textAlign = "center";
     context.textBaseline = "middle";
-    context.fillText(text, width / 2, height / 2);
-    paintMore(context);
+    paint(context, width / 2, height / 2);
   });
   const ink = (x, y) => data[(y * width + x) * 4 + 3] / 255;
   const fringe = (sign) => (x, y) =>
@@ -105,21 +103,37 @@ function orbital() {
   );
 }
 
+const maths = (size) => `italic 700 ${size}px "${MATHS}", Georgia, serif`;
+
+function cisco(context, x, y) {
+  context.font = `900 200px "${DISPLAY}", sans-serif`;
+  context.fillText("Cisco", x, y);
+}
+
+function higgsDecay(context, x, y) {
+  context.font = maths(180);
+  context.fillText("H", x - 175, y);
+  context.fillText("ττ", x + 165, y);
+  // Drawn, because the arrow in the font is too heavy at this size.
+  context.lineWidth = 11;
+  context.beginPath();
+  context.moveTo(x - 88, y);
+  context.lineTo(x + 54, y);
+  context.moveTo(x + 24, y - 32);
+  context.quadraticCurveTo(x + 36, y - 8, x + 62, y);
+  context.quadraticCurveTo(x + 36, y + 8, x + 24, y + 32);
+  context.stroke();
+}
+
+function psi(context, x, y) {
+  context.font = maths(300);
+  context.fillText("ψ", x, y);
+}
+
 const MAKERS = {
-  cisco: () => word("Cisco", `900 200px "${DISPLAY}", sans-serif`),
-  higgs: () =>
-    word("H      ττ", `italic 700 180px "${MATHS}", Georgia, serif`, (context) => {
-      // The arrow in the font is too heavy at this size.
-      context.lineWidth = 10;
-      context.beginPath();
-      context.moveTo(212, 150);
-      context.lineTo(352, 150);
-      context.moveTo(322, 118);
-      context.quadraticCurveTo(334, 142, 360, 150);
-      context.quadraticCurveTo(334, 158, 322, 182);
-      context.stroke();
-    }),
-  psi: () => word("ψ", `italic 700 300px "${MATHS}", Georgia, serif`),
+  cisco: () => word(cisco),
+  higgs: () => word(higgsDecay),
+  psi: () => word(psi),
   orbital,
 };
 

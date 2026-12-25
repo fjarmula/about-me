@@ -2,6 +2,7 @@
 // the way between them is drawn as the page is scrolled.
 import { ACCENT_START, COUNT, DARK_START, clamp, gaussian, smooth } from "./random.js";
 
+const CONE_LENGTH = 1.25;
 const CLOUD = 0.085; // how far the dots of a step ahead are spread
 
 export class Timeline {
@@ -27,7 +28,7 @@ export class Timeline {
   scatter() {
     const stops = [{ x: 0, time: 0 }, ...this.steps];
     for (let i = 0; i < COUNT; i++) {
-      let time = Math.sqrt(Math.random()) * 1.25;
+      let time = Math.sqrt(Math.random()) * CONE_LENGTH;
       let x;
       if (i >= ACCENT_START && i < DARK_START) {
         if (i % 5 < 3) {
@@ -72,6 +73,8 @@ export class Timeline {
     this.scale = narrow
       ? Math.min(height * 0.54, width)
       : Math.min(height * 0.84, (this.x - this.clearLeft) / 0.31);
+    // The cone reaches the bottom of the screen at every scale.
+    this.stretch = Math.max(1, (height * 1.05) / (this.scale * CONE_LENGTH));
 
     for (const step of this.steps) {
       const x = this.x + step.x * this.scale;
@@ -111,7 +114,10 @@ export class Timeline {
     let x = this.place[2 * i];
     let time = this.place[2 * i + 1];
     const arrival = this.arrival[i];
-    if (arrival > this.reached) {
+    if (arrival < 0) {
+      x *= this.stretch;
+      time *= this.stretch;
+    } else if (arrival > this.reached) {
       const cloud = smooth(Math.min(1, arrival - this.reached)) * CLOUD;
       x += this.spread[2 * i] * cloud;
       time += this.spread[2 * i + 1] * cloud;

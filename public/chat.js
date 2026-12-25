@@ -29,6 +29,7 @@ const touch = matchMedia("(hover: none)");
 const history = [];
 let busy = false;
 let stage = null;
+let glide = null; // the running movement of the conversation
 
 /* ---------- the conversation ---------- */
 
@@ -41,18 +42,21 @@ const element = (tag, className, text = "") => {
 
 /** Change the conversation and let what is already there glide to its new place. */
 function updateTalk(change, turn) {
-  const anchor = turns.contains(turn) ? turn : find("#name");
+  const anchor = turns.contains(turn) ? turn : (turns.lastElementChild ?? find("#name"));
   const before = anchor.getBoundingClientRect().top;
+  glide?.cancel();
   change();
   talk.classList.toggle("started", turns.childElementCount > 0);
   showTurn(turn);
   markOverflow();
+  const isGone = anchor.offsetHeight === 0;
   const moved = before - anchor.getBoundingClientRect().top;
-  if (calm || Math.abs(moved) < 1) return;
-  find("#talk-inner").animate(
+  if (calm || isGone || Math.abs(moved) < 1) return;
+  glide = find("#talk-inner").animate(
     [{ transform: `translateY(${moved}px)` }, { transform: "none" }],
     { duration: 260, easing: "cubic-bezier(.23, 1, .32, 1)" },
   );
+  glide.onfinish = markOverflow;
 }
 
 /** Show the end of a short turn, or the beginning of one that does not fit. */
@@ -64,10 +68,13 @@ function showTurn(turn) {
   const answer = turn.querySelector(".answer");
   // A very long question must not push its answer out of view.
   const start = question && answer && question.offsetHeight > 120 ? answer : turn;
-  talk.scrollTop = Math.min(top(start) - 8, talk.scrollHeight);
+  // The end of the previous answer stays in sight, to show that it is there.
+  talk.scrollTop = top(start) - 38;
 }
 
 function markOverflow() {
+  // While the text glides, its height is not the real one.
+  if (glide?.playState === "running") return;
   const below = talk.scrollHeight - talk.clientHeight - talk.scrollTop;
   talk.classList.toggle("more-above", talk.scrollTop > 4);
   talk.classList.toggle("more-below", below > 4);
@@ -293,8 +300,7 @@ new ResizeObserver(markOverflow).observe(talk);
 
 const canvas = find("#portrait");
 const tone = new Image();
-tone.src = canvas.dataset.tone;
-tone.decode().then(() => {
+tone.addEventListener("load", () => {
   stage = new Stage({
     canvas,
     tone,
@@ -307,3 +313,4 @@ tone.decode().then(() => {
   stage.onProgress = showProgress;
   stage.scrollTo(page.scrollTop / (page.scrollHeight - page.clientHeight || 1));
 });
+tone.src = canvas.dataset.tone;

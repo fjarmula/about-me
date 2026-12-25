@@ -5,22 +5,47 @@ import { ACCENT_START, COUNT, DARK_START, band, u, v } from "./random.js";
 export const ROUTES = ["general", "profile", "github", "combined"];
 export const SHEETS = { documents: 1, github: 2 };
 
-export function layerGeometry(width, height, narrow) {
-  return narrow
-    ? {
-        x: width * 0.35,
-        halfWidth: width * 0.31,
-        halfHeight: height * 0.052,
-        y: [0.09, 0.23, 0.37].map((share) => height * share),
-        question: { radius: 20, x: 0.75, y: 0.75 },
-      }
-    : {
-        x: width * 0.67,
-        halfWidth: Math.min(width * 0.2, height * 0.36),
-        halfHeight: height * 0.105,
-        y: [0.17, 0.47, 0.77].map((share) => height * share),
-        question: { radius: 58, x: 1.02, y: 0.55 },
-      };
+const LABEL_ROOM = 175;
+
+/** textEdge is where the text column ends on a wide screen. */
+export function layerGeometry(width, height, narrow, textEdge) {
+  if (narrow) {
+    const x = width * 0.35;
+    const halfWidth = width * 0.31;
+    const halfHeight = height * 0.052;
+    const y = [0.09, 0.23, 0.37].map((share) => height * share);
+    return {
+      x,
+      y,
+      halfWidth,
+      halfHeight,
+      question: { x: x - halfWidth * 0.75, y: y[0] - halfHeight * 0.75, radius: 20 },
+    };
+  }
+  const left = textEdge + 16;
+  const halfWidth = Math.min(
+    width * 0.2,
+    height * 0.36,
+    (width - LABEL_ROOM - left) / 2,
+  );
+  const halfHeight = Math.min(height * 0.105, halfWidth * 0.36);
+  const x = Math.min(
+    Math.max(width * 0.67, left + halfWidth),
+    width - LABEL_ROOM - halfWidth,
+  );
+  const y = [0.17, 0.47, 0.77].map((share) => height * share);
+  const radius = halfWidth * 0.2;
+  return {
+    x,
+    y,
+    halfWidth,
+    halfHeight,
+    question: {
+      x: Math.max(x - halfWidth * 1.02, left + radius),
+      y: y[0] - halfHeight * 0.55,
+      radius,
+    },
+  };
 }
 
 /** A point on a sheet; a and b run from 0 to 1 along its two sides. */
@@ -89,8 +114,8 @@ export const questionAtRouter = layers((geometry, i, a, b) => {
   const distance = Math.sqrt(b) * radius;
   const angle = a * Math.PI * 2;
   return [
-    geometry.x - geometry.halfWidth * x + Math.cos(angle) * distance,
-    geometry.y[0] - geometry.halfHeight * y + Math.sin(angle) * distance,
+    x + Math.cos(angle) * distance,
+    y + Math.sin(angle) * distance,
   ];
 });
 

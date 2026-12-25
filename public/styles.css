@@ -143,16 +143,16 @@ button:disabled { cursor: default; transform: none }
   pointer-events: none;
 }
 
-#copy > * { pointer-events: auto }
+#copy > * { flex: none; pointer-events: auto }
 
-.words { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); align-items: end }
+#copy > .words { flex: 0 1 auto; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); align-items: end }
 .words > * { grid-area: 1 / 1; min-width: 0 }
 
 /* A little wider than the column, because the name may be. */
 #talk {
   max-height: 100%;
-  margin: 0 -24px 0 -12px;
-  padding: 0 24px 0 12px;
+  margin: 0 -48px 0 -12px;
+  padding: 0 48px 0 12px;
   overflow: hidden auto;
   scrollbar-width: none;
 }
@@ -177,7 +177,12 @@ h1 {
   letter-spacing: -.022em;
 }
 
-.intro, .turn { min-height: 152px }
+/* The name leaves as a whole instead of being cut by the edge. */
+h1 { transition: opacity 200ms var(--ease-out) }
+.more-above h1 { opacity: 0 }
+
+/* A short answer takes the room of the introduction, so the name stays put. */
+.intro, .turn:last-child { min-height: 152px }
 .intro, .answer { font-size: 19px; line-height: 1.42; text-wrap: pretty }
 .started .intro { display: none }
 .turn + .turn { margin-top: 30px }
@@ -231,7 +236,7 @@ h1 {
 /* ---------- the timeline caption ---------- */
 
 #caption { min-height: 152px }
-#caption h2 { font: var(--display); font-size: clamp(42px, 4.7vw, 72px); letter-spacing: -.025em; margin-bottom: .3em; text-wrap: balance }
+#caption h2 { font: var(--display); font-size: clamp(42px, 4.7vw, 72px); letter-spacing: -.025em; margin-bottom: .5em; text-wrap: balance }
 #caption .answer { min-height: 4.3em }
 
 /* ---------- the question field ---------- */
@@ -251,6 +256,7 @@ h1 {
   font-size: 16px; /* smaller text makes iOS zoom in */
 }
 
+#message:focus-visible { outline-width: 2px; outline-offset: 0 }
 #message::placeholder { color: inherit; opacity: .78 }
 
 #send { height: 48px; padding: 0 20px; color: var(--cream); background: var(--fern); font-weight: 700 }
@@ -266,10 +272,11 @@ h1 {
 
 @media (max-width: 759px), (max-width: 899px) and (orientation: portrait) {
   #copy { top: 45% }
+  #talk { margin-right: -20px; padding-right: 20px }
   h1 { font-size: 66px }
   .intro, .answer { font-size: 16.5px }
   .answer.long { font-size: 16px }
-  .intro, .turn, #caption { min-height: 100px }
+  .intro, .turn:last-child, #caption { min-height: 100px }
   .note { margin-bottom: 8px; font-size: 14px }
   #hint, .talking h1 { display: none }
 
@@ -294,7 +301,7 @@ h1 {
 
 @media (max-height: 520px) {
   #ideas { display: none }
-  .intro, .turn, #caption { min-height: 0 }
+  .intro, .turn:last-child, #caption { min-height: 0 }
 }
 
 @media (prefers-reduced-motion: reduce) {

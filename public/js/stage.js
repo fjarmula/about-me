@@ -73,7 +73,7 @@ export class Stage {
     const edge = this.textEdge();
     this.edge = edge;
     this.timeline.resize(clientWidth, clientHeight, narrow, edge);
-    this.geometry = layerGeometry(clientWidth, clientHeight, narrow);
+    this.geometry = layerGeometry(clientWidth, clientHeight, narrow, edge);
     this.placeLabels();
     this.homes = this.arrange(0);
     this.nextHomes = null;

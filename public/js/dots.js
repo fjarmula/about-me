@@ -49,7 +49,7 @@ export class Dots {
   }
 
   connect() {
-    const gl = this.canvas.getContext("webgl", { alpha: true, antialias: false });
+    const gl = this.canvas.getContext("webgl", { alpha: true });
     this.gl = gl;
     if (!gl) return;
 
