@@ -102,7 +102,9 @@ async def select_sources(
     async def documents() -> list[Document] | None:
         if decision.route == "github":
             return []
-        return await read_documents(message, decision.retrieval_mode, report)
+        # The router's question carries what a follow-up leaves unsaid.
+        query = decision.search_query.strip() or message
+        return await read_documents(query, decision.retrieval_mode, report)
 
     if decision.route == "general":
         return SelectedSources([], "", [])
