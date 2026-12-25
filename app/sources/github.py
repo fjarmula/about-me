@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import re
+import time
 from typing import Any
 
 from langchain_core.tools import BaseTool, StructuredTool, ToolException
@@ -11,6 +12,11 @@ from app.core import config
 logger = logging.getLogger(__name__)
 _cached_tools: list[BaseTool] | None = None
 _cache_lock = asyncio.Lock()
+_retry_at = 0.0
+_UNREADABLE = (
+    "GitHub could not be read just now. Say so briefly if the answer needs it; "
+    "do not say that the information does not exist."
+)
 _ALLOWED_TOOLS = {
     "get_commit",
     "get_file_contents",
@@ -76,7 +82,16 @@ def restrict_arguments(tool: BaseTool, arguments: dict[str, Any]) -> dict[str, A
 
 def restrict_tool(tool: BaseTool) -> BaseTool:
     async def invoke(**arguments: Any) -> Any:
-        return await tool.ainvoke(restrict_arguments(tool, arguments))
+        restricted = restrict_arguments(tool, arguments)
+        try:
+            async with asyncio.timeout(config.GITHUB_CALL_TIMEOUT):
+                return await tool.ainvoke(restricted)
+        except ToolException:
+            raise
+        except Exception as exc:
+            # Any other error would end the whole answer.
+            logger.warning("GitHub tool %s failed", tool.name, exc_info=True)
+            raise ToolException(_UNREADABLE) from exc
 
     return StructuredTool(
         name=tool.name,
@@ -90,8 +105,13 @@ def restrict_tool(tool: BaseTool) -> BaseTool:
     )
 
 
-async def get_github_tools() -> list[BaseTool]:
-    global _cached_tools
+async def get_github_tools() -> list[BaseTool] | None:
+    """Return the tools, or None when GitHub is configured but cannot be reached.
+
+    Only a successful result is kept. After a failure, questions go on without
+    GitHub for a while instead of each waiting for it again.
+    """
+    global _cached_tools, _retry_at
 
     if not is_github_configured():
         return []
@@ -99,14 +119,15 @@ async def get_github_tools() -> list[BaseTool]:
         return _cached_tools
 
     async with _cache_lock:
-        if _cached_tools is None:
+        if _cached_tools is None and time.monotonic() >= _retry_at:
             try:
-                tools = await create_github_client().get_tools()
+                async with asyncio.timeout(config.GITHUB_LOAD_TIMEOUT):
+                    tools = await create_github_client().get_tools()
                 _cached_tools = [
                     restrict_tool(tool) for tool in tools if tool.name in _ALLOWED_TOOLS
                 ]
             except Exception:
                 logger.exception("Could not load GitHub MCP tools")
-                _cached_tools = []
+                _retry_at = time.monotonic() + config.GITHUB_RETRY_DELAY
 
-    return _cached_tools or []
+    return _cached_tools

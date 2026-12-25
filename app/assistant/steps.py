@@ -32,3 +32,9 @@ class GitHubReadingReporter(AsyncCallbackHandler):
 
     async def on_tool_error(self, *_: Any, **__: Any) -> None:
         await self.on_tool_end()
+
+    def close(self) -> None:
+        """End the reading if a tool call was stopped before it could."""
+        if self._running > 0:
+            self._running = 0
+            self._report(SourceEvent(kind="github", state="done"))
