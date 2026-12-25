@@ -12,6 +12,13 @@ const PER_STEP = 0.54;
 const AFTER_LAST = 0.33;
 const EDGE = 13; // a little over the least room of 12 px, which rounding can eat
 
+// A narrow screen has no room for names between the steps. The path swings in a
+// narrow band left of the middle, and the names form one column beside it.
+const BAND = -0.1; // the middle of the band
+const SWING = 0.25; // what is left of the swing of a wide screen
+const INSIDE = 0.6; // how close to the side of the cone a step may come
+const COLUMN = 16; // from the band to the names
+
 export class Timeline {
   constructor(list) {
     this.list = list;
@@ -25,6 +32,7 @@ export class Timeline {
       text: item.querySelector(".unseen").textContent.trim(),
       date: item.dataset.date,
     }));
+    for (const step of this.steps) step.at = step.x; // where it is on this screen
     this.reached = 0; // how many steps the scroll has passed
     this.place = new Float32Array(COUNT * 2);
     this.arrival = new Float32Array(COUNT).fill(-1);
@@ -46,14 +54,14 @@ export class Timeline {
         if (i % 5 < 3) {
           const index = 1 + ((Math.random() * this.steps.length) | 0);
           const radius = stops[index].now ? 0.019 : 0.013;
-          x = stops[index].x + gaussian() * radius;
+          x = gaussian() * radius; // from the step; home() adds where that is
           time = stops[index].time + gaussian() * radius;
           this.arrival[i] = index;
         } else {
           const index = (Math.random() * this.steps.length) | 0;
           const share = Math.random();
           const [from, to] = [stops[index], stops[index + 1]];
-          x = from.x + (to.x - from.x) * share + gaussian() * 0.003;
+          x = gaussian() * 0.003;
           time = from.time + (to.time - from.time) * share + gaussian() * 0.003;
           this.arrival[i] = index + share;
         }
@@ -83,11 +91,12 @@ export class Timeline {
     this.y = height * (narrow ? 0.1 : 0.13);
     this.clearLeft = Math.max(width * 0.4, textEdge + 16);
     const tiny = height <= 700;
-    this.clearBelow = height * (tiny ? 0.57 : 0.63);
+    // On the smallest phones the caption starts higher, and dots must end above it.
+    const smallest = narrow && height <= 600;
+    this.clearBelow = height * (smallest ? 0.535 : tiny ? 0.57 : 0.63);
     if (narrow) {
-      this.scale = Math.min(height * (tiny ? 0.45 : 0.54), width);
-      // The longest names are on the right.
-      this.x = width * (width < 340 ? 0.41 : 0.5);
+      this.scale = Math.min(height * (smallest ? 0.42 : tiny ? 0.45 : 0.54), width);
+      this.x = width * 0.5;
     } else {
       // The steps reach 0.3 to both sides; the rest is room for their names.
       this.scale = Math.min(height * 0.84, (width - this.clearLeft) / 0.75);
@@ -96,24 +105,63 @@ export class Timeline {
     // The cone reaches the bottom of the screen at every scale.
     this.stretch = Math.max(1, (height * 1.05) / (this.scale * CONE_LENGTH));
 
-    const min = Math.max(narrow ? safeLeft : textEdge, safeLeft) + EDGE;
+    if (narrow) this.column(width, safeLeft);
+    else this.sides(width, textEdge, safeLeft);
+  }
+
+  /** Wide screens: every name goes beside its step, on the side with room. */
+  sides(width, textEdge, safeLeft) {
+    const min = Math.max(textEdge, safeLeft) + EDGE;
     const max = width - EDGE;
-    this.steps.forEach((step, index) => {
-      const x = this.x + step.x * this.scale;
-      const y = this.y + step.time * this.scale;
-      step.item.style.transform = `translate(${x}px, ${y}px)`;
+    for (const step of this.steps) {
+      step.at = step.x;
+      const x = this.x + step.at * this.scale;
+      this.moveTo(step, x);
       const gap = step.now ? 24 : 14; // between a step and its name, as in the stylesheet
       const room = step.tag.offsetWidth + gap;
       const fitsLeft = x - room >= min;
       const fitsRight = x + room <= max;
-      // On a narrow screen neighbouring names would meet on the same side.
-      const prefersLeft = narrow ? index % 2 === 1 : step.item.dataset.side === "left";
+      const prefersLeft = step.item.dataset.side === "left";
       const toLeft = prefersLeft ? fitsLeft || !fitsRight : !fitsRight && fitsLeft;
       step.item.classList.toggle("to-left", toLeft);
       // Where neither side has the room, the name moves in from the edge.
       const over = toLeft ? min - (x - room) : x + room - max;
       step.tag.style.translate = over > 0 ? `${toLeft ? over : -over}px` : "";
-    });
+    }
+  }
+
+  /** Narrow screens: the path in a band, the names in a column on its right. */
+  column(width, safeLeft) {
+    for (const step of this.steps) {
+      step.item.classList.remove("to-left");
+      step.at = Math.max(BAND + step.x * SWING, -step.time * INSIDE);
+    }
+    const end = Math.max(...this.steps.map((step) => step.at)) * this.scale;
+    const widest = Math.max(...this.steps.map((step) => step.tag.offsetWidth));
+    let column = this.x + end + COLUMN;
+    // The longest name has to fit, so the whole timeline may move left.
+    const shift = Math.max(0, column + widest - (width - EDGE));
+    column = Math.max(column - shift, safeLeft + EDGE);
+    for (const step of this.steps) {
+      step.at -= shift / this.scale;
+      const x = this.x + step.at * this.scale;
+      this.moveTo(step, x);
+      const gap = step.now ? 24 : 14;
+      step.tag.style.translate = `${column - x - gap}px`;
+    }
+  }
+
+  moveTo(step, x) {
+    const y = this.y + step.time * this.scale;
+    step.item.style.transform = `translate(${x}px, ${y}px)`;
+  }
+
+  /** Where a place along the path is, from 0 at the tip to the last step. */
+  across(arrival) {
+    const index = Math.floor(arrival);
+    const from = index ? this.steps[index - 1].at : 0;
+    const to = this.steps[index]?.at ?? from;
+    return from + (to - from) * (arrival - index);
   }
 
   /** The scroll rests at each step before it moves on to the next. */
@@ -140,10 +188,13 @@ export class Timeline {
     if (arrival < 0) {
       x *= this.stretch;
       time *= this.stretch;
-    } else if (arrival > this.reached) {
-      const cloud = smooth(Math.min(1, arrival - this.reached)) * CLOUD;
-      x += this.spread[2 * i] * cloud;
-      time += this.spread[2 * i + 1] * cloud;
+    } else {
+      x += this.across(arrival);
+      if (arrival > this.reached) {
+        const cloud = smooth(Math.min(1, arrival - this.reached)) * CLOUD;
+        x += this.spread[2 * i] * cloud;
+        time += this.spread[2 * i + 1] * cloud;
+      }
     }
     out.x = this.x + x * this.scale;
     out.y = this.y + time * this.scale;
