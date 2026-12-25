@@ -218,6 +218,24 @@ class ReplacementTests(unittest.TestCase):
                 self.assertEqual(self.collections(), before)
                 self.assertEqual(self.notes(), ["old"])
 
+    def test_points_keep_their_ids_and_metadata(self) -> None:
+        identifier = str(uuid4())
+        document = Document(page_content="CV", metadata={"page": 2})
+
+        replace_documents([document], [identifier])
+
+        [point], _ = self.client.scroll(NAME)
+        self.assertEqual(point.id, identifier)
+        self.assertEqual(point.payload, {"page_content": "CV", "metadata": {"page": 2}})
+
+    def test_equal_chunks_do_not_fail_the_count(self) -> None:
+        identifier = str(uuid4())
+        document = Document(page_content="CV")
+
+        replace_documents([document, document], [identifier, identifier])
+
+        self.assertEqual(self.notes(), ["CV"])
+
     def test_failed_upload_keeps_the_old_notes(self) -> None:
         self.assert_old_notes_survive(
             attribute="upload_points", side_effect=RuntimeError("connection lost")

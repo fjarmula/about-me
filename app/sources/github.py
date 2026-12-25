@@ -15,7 +15,8 @@ _cache_lock = asyncio.Lock()
 _retry_at = 0.0
 _UNREADABLE = (
     "GitHub could not be read just now. Say so briefly if the answer needs it; "
-    "do not say that the information does not exist."
+    "do not say that the information does not exist. Do not call GitHub tools again "
+    "for this question."
 )
 _ALLOWED_TOOLS = {
     "get_commit",

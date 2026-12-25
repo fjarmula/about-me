@@ -167,8 +167,10 @@ def upload_collection(
         wait=True,
     )
     count = client.count(collection_name=collection, exact=True).count
-    if count != len(documents):
-        raise RuntimeError(f"Uploaded {len(documents)} points, but found {count}.")
+    # Equal chunks share an ID and are stored as one point.
+    uploaded = len(set(ids))
+    if count != uploaded:
+        raise RuntimeError(f"Uploaded {uploaded} points, but found {count}.")
 
 
 def discard_collection(client: QdrantClient, collection: str) -> None:
