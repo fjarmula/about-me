@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from typing import NamedTuple
 
 from dotenv import load_dotenv
 
@@ -37,6 +38,19 @@ QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
 
 GITHUB_MCP_URL = "https://api.githubcopilot.com/mcp/"
 GITHUB_USERNAME = "fjarmula"
+
+
+class SharedRepository(NamedTuple):
+    owner: str
+    name: str
+    note: str
+
+
+# The only repositories of another owner that may be read. Never a whole organisation.
+SHARED_REPOSITORIES = (
+    SharedRepository("eigen-devs", "GreenWave", "Filip built it with a friend."),
+    SharedRepository("eigen-devs", "BirdCLEF2026", "Filip built it with a friend."),
+)
 GITHUB_PERSONAL_ACCESS_TOKEN = os.getenv("GITHUB_PERSONAL_ACCESS_TOKEN")
 
 VERCEL = os.getenv("VERCEL") == "1"
