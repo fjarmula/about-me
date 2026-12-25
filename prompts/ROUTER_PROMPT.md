@@ -21,8 +21,9 @@ Also write search_query, which is used to search the notes about Filip: one shor
 complete question in English that asks what the latest message asks and makes sense
 without the conversation. Replace a reference or fill a gap with as few words as
 possible and keep the topic words of the message. All the notes are about Filip, so
-write "he" instead of his name, and never add a university, degree, employer or place to
-words like "there": extra names pull the search away from the topic. Call university
+write "he" instead of his name. Name a project or company that a word like "there"
+points to. When it means his studies, do not add the university or the degree: those
+names pull the search away from the topic. Call university
 classes "coursework". For example, "Any statistics there?" after talk about where Filip
 studies becomes "Does his coursework include anything on statistics?". Translate other
 languages into English. Do not answer the question. Leave it empty for the general route.
