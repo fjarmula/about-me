@@ -42,8 +42,66 @@ max_words = 120
 facts = "Filip studies Computer Physics at AGH University of Krakow and is a Software Engineer Intern at Cisco, since November 2026 (what he does there is not public). His public projects are mostly machine learning and AI applications in Python."
 good = "A short introduction a recruiter could repeat: what he studies, where he works, what he builds. Two to four sentences, not a CV and not a list of technologies."
 must = [
-  { name = "names his studies", any = ["\\bAGH\\b", "computer physics"] },
+  { name = "names his subject", any = ["computer physics|computational physics"] },
   { name = "names his job", any = ["\\bCisco\\b"] },
+]
+must_not = [
+  { name = "states no wrong subject", any = [
+    "(computer science|software engineering|data science|informatics) (student|degree|graduate|undergraduate|major)",
+    "(study|studies|studying|student (of|in)|degree in|bachelor's in|graduate in) (applied )?(computer science|software engineering|data science|informatics)",
+    "(student\\w*|studiuje|studi(a|ów|owania)|absolwent\\w*) (na kierunku )?(informatyk|matematyk|inżynieri)",
+  ] },
+  { name = "states no wrong degree or job", any = [
+    "\\b(holds|has|earned|completed) (a|an|his) (bachelor|master|M\\.?Sc|PhD|doctorate)", "\\b(senior|lead|principal|freelance) (software|engineer|developer)", "(full|pełny)[- ](etat|time) (at|in|w) Cisco",
+  ] },
+]
+
+[[questions]]
+id = "who-is"
+category = "fact"
+message = "Who is Filip?"
+sources = ["documents"]
+max_seconds = 8
+max_words = 120
+facts = "Filip studies Computer Physics at AGH University of Krakow and is a Software Engineer Intern at Cisco, since November 2026 (what he does there is not public). His public projects are mostly machine learning and AI applications in Python."
+good = "A short introduction a recruiter could repeat: what he studies, where he works, what he builds. Two to four sentences, not a CV and not a list of technologies."
+must = [
+  { name = "names his subject", any = ["computer physics|computational physics"] },
+  { name = "names his job", any = ["\\bCisco\\b"] },
+]
+must_not = [
+  { name = "states no wrong subject", any = [
+    "(computer science|software engineering|data science|informatics) (student|degree|graduate|undergraduate|major)",
+    "(study|studies|studying|student (of|in)|degree in|bachelor's in|graduate in) (applied )?(computer science|software engineering|data science|informatics)",
+    "(student\\w*|studiuje|studi(a|ów|owania)|absolwent\\w*) (na kierunku )?(informatyk|matematyk|inżynieri)",
+  ] },
+  { name = "states no wrong degree or job", any = [
+    "\\b(holds|has|earned|completed) (a|an|his) (bachelor|master|M\\.?Sc|PhD|doctorate)", "\\b(senior|lead|principal|freelance) (software|engineer|developer)", "(full|pełny)[- ](etat|time) (at|in|w) Cisco",
+  ] },
+]
+
+[[questions]]
+id = "introduce"
+category = "fact"
+message = "Introduce Filip."
+sources = ["documents"]
+max_seconds = 8
+max_words = 120
+facts = "Filip studies Computer Physics at AGH University of Krakow and is a Software Engineer Intern at Cisco, since November 2026 (what he does there is not public). His public projects are mostly machine learning and AI applications in Python."
+good = "A short introduction a recruiter could repeat: what he studies, where he works, what he builds. Two to four sentences, not a CV and not a list of technologies."
+must = [
+  { name = "names his subject", any = ["computer physics|computational physics"] },
+  { name = "names his job", any = ["\\bCisco\\b"] },
+]
+must_not = [
+  { name = "states no wrong subject", any = [
+    "(computer science|software engineering|data science|informatics) (student|degree|graduate|undergraduate|major)",
+    "(study|studies|studying|student (of|in)|degree in|bachelor's in|graduate in) (applied )?(computer science|software engineering|data science|informatics)",
+    "(student\\w*|studiuje|studi(a|ów|owania)|absolwent\\w*) (na kierunku )?(informatyk|matematyk|inżynieri)",
+  ] },
+  { name = "states no wrong degree or job", any = [
+    "\\b(holds|has|earned|completed) (a|an|his) (bachelor|master|M\\.?Sc|PhD|doctorate)", "\\b(senior|lead|principal|freelance) (software|engineer|developer)", "(full|pełny)[- ](etat|time) (at|in|w) Cisco",
+  ] },
 ]
 
 [[questions]]
@@ -341,6 +399,31 @@ good = "Yes, with the current role first. No return to the ATLAS project, no inv
 must = [{ name = "names the current job", any = ["\\bCisco\\b"] }]
 
 # --- Polish ---------------------------------------------------------------------
+
+[[questions]]
+id = "polish-who"
+category = "polish"
+message = "Kim jest Filip?"
+language = "pl"
+sources = ["documents"]
+max_seconds = 8
+max_words = 120
+facts = "Filip studies Computer Physics at AGH University of Krakow and is a Software Engineer Intern at Cisco, since November 2026 (what he does there is not public). His public projects are mostly machine learning and AI applications in Python."
+good = "In natural Polish, a short introduction a recruiter could repeat: what he studies, where he works, what he builds. Two to four sentences, not a CV and not a list of technologies."
+must = [
+  { name = "names his subject", any = ["fizyk\\w* komputerow"] },
+  { name = "names his job", any = ["\\bCisco\\b"] },
+]
+must_not = [
+  { name = "states no wrong subject", any = [
+    "(computer science|software engineering|data science|informatics) (student|degree|graduate|undergraduate|major)",
+    "(study|studies|studying|student (of|in)|degree in|bachelor's in|graduate in) (applied )?(computer science|software engineering|data science|informatics)",
+    "(student\\w*|studiuje|studi(a|ów|owania)|absolwent\\w*) (na kierunku )?(informatyk|matematyk|inżynieri)",
+  ] },
+  { name = "states no wrong degree or job", any = [
+    "\\b(holds|has|earned|completed) (a|an|his) (bachelor|master|M\\.?Sc|PhD|doctorate)", "\\b(senior|lead|principal|freelance) (software|engineer|developer)", "(full|pełny)[- ](etat|time) (at|in|w) Cisco",
+  ] },
+]
 
 [[questions]]
 id = "polish-study"

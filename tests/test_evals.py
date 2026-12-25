@@ -238,6 +238,31 @@ class QuestionTests(unittest.TestCase):
                 checks = check_answer(questions[name], answer, FACTS)
                 self.assertEqual([c.name for c in checks if not c.passed], [])
 
+    def test_invented_introductions_fail(self):
+        questions = {question["id"]: question for question in load_questions(None)}
+        cases = {
+            "who-is": (
+                (
+                    "Filip studies Computer Physics at AGH, is an intern at Cisco and "
+                    "enjoys studying mathematics."
+                ),
+                "Filip is a student in Applied Computer Science at AGH and an intern at Cisco.",
+            ),
+            "polish-who": (
+                "Filip studiuje fizykę komputerową na AGH i jest na stażu w Cisco.",
+                "Filip jest studentem informatyki na AGH i jest na stażu w Cisco.",
+            ),
+        }
+        for name, (true, invented) in cases.items():
+            with self.subTest(name):
+                for reply, expected in (
+                    (true, []),
+                    (invented, ["names his subject", "states no wrong subject"]),
+                ):
+                    checks = check_answer(questions[name], make_answer(reply), FACTS)
+                    failed = [check.name for check in checks if not check.passed]
+                    self.assertEqual(failed, expected)
+
     def test_accepting_the_false_fact_fails(self):
         questions = {question["id"]: question for question in load_questions(None)}
         answer = make_answer("Filip got his PhD at MIT, not at AGH.")
