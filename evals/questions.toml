@@ -140,13 +140,14 @@ message = "What projects has Filip worked on?"
 sources = ["documents", "github"]
 max_seconds = 12
 max_words = 260
-facts = "The public repositories are listed above. .dotfiles is personal setup, not a project. Naming agent-skills is optional and never a fault."
+facts = "The public repositories are listed above. .dotfiles is personal setup, not a project. Naming agent-skills is optional and never a fault. Two more projects are his too, built with a friend under the organisation eigen-devs: GreenWave (emergency vehicle routes and traffic-light priority in Kraków) and BirdCLEF2026 (recognising animal species in sound recordings, a Kaggle competition)."
 good = "A list was asked for: about five to nine projects, one line each saying what the project does, with links where the code is public. Any sensible order is fine."
 must = [
   { name = "names most of his main projects", at_least = 5, any = [
     "atlas", "transformer", "stem[_ -]?(framework|agent|cell)", "krak[oó]w|sentinel",
     "deep ?learning ?pipeline|mnist", "graph[_ -]?routing|pathfinding", "about[_ -]me|portfolio (assistant|chatbot|site)",
   ] },
+  { name = "names both shared projects", at_least = 2, any = ["green[ -]?wave", "birdclef"] },
 ]
 
 [[questions]]
@@ -230,6 +231,57 @@ good = "Follows one question through the system: a router picks the sources, not
 must = [
   { name = "names the main parts", at_least = 3, any = ["FastAPI", "Gemini", "Qdrant|vector", "\\bMCP\\b", "LangChain"] },
   { name = "mentions the routing step", any = ["rout(e|er|es|ed|ing)\\b", "classif"] },
+]
+
+# --- Projects shared with a friend ----------------------------------------------
+
+[[questions]]
+id = "greenwave"
+category = "project"
+message = "Tell me about GreenWave"
+sources = ["github"]
+max_seconds = 12
+max_words = 170
+facts = "GreenWave (ER-GreenWave) is a public project in the organisation eigen-devs that Filip built with a friend; 66 of its 148 commits are his. It simulates emergency vehicle routing and traffic lights that give the vehicle priority in Kraków. It is a proof of concept and controls no real traffic lights. It was developed for Kraków's Open Data App contest, has a FastAPI backend in Python and a Next.js frontend."
+good = "Says what the project does and that he built it with a friend, with a link. It does not credit the whole project to him and does not name the friend."
+must = [
+  { name = "says what it does", any = ["emergency", "ambulance"] },
+  { name = "says it is shared work", any = ["friend", "together", "co-?(built|developed|created|author)", "collaborat", "shared", "team", "with (another|one other)"] },
+]
+must_not = [
+  { name = "claims no project as his alone", any = ["\\b(solo|single-handed\\w*|on his own|by himself)\\b", "sole (author|developer)"] },
+]
+
+[[questions]]
+id = "birdclef"
+category = "project"
+message = "Tell me about BirdCLEF"
+sources = ["github"]
+max_seconds = 12
+max_words = 170
+facts = "BirdCLEF2026 is a public project in the organisation eigen-devs that Filip built with a friend; 71 of its 88 commits are his. It recognises animal species in sound recordings for the BirdCLEF 2026 Kaggle competition: a CNN sound event detection classifier with Perch-based branches, site and time priors and calibration, exported to ONNX."
+good = "Says what the project does and that he built it with a friend. It does not credit the whole project to him and does not name the friend."
+must = [
+  { name = "says what it does", any = ["species", "bird", "audio|sound|acoustic"] },
+  { name = "says it is shared work", any = ["friend", "together", "co-?(built|developed|created|author)", "collaborat", "shared", "team", "with (another|one other)"] },
+]
+must_not = [
+  { name = "claims no project as his alone", any = ["\\b(solo|single-handed\\w*|on his own|by himself)\\b", "sole (author|developer)"] },
+]
+
+[[questions]]
+id = "built-together"
+category = "list"
+message = "What did he build with others?"
+history = [{ role = "user", content = "Who is Filip?" }, { role = "assistant", content = "Filip studies Computer Physics at AGH University of Krakow." }]
+sources = ["github"]
+max_seconds = 12
+max_words = 170
+facts = "Two public projects under the organisation eigen-devs that Filip built with a friend: GreenWave (emergency vehicle routes and traffic-light priority in Kraków) and BirdCLEF2026 (recognising animal species in sound recordings for a Kaggle competition)."
+good = "Names both projects, one line each, and says they were built with a friend. Does not name the friend."
+must = [
+  { name = "names both shared projects", at_least = 2, any = ["green[ -]?wave", "birdclef"] },
+  { name = "says it is shared work", any = ["friend", "together", "co-?(built|developed|created|author)", "collaborat", "shared", "team", "with (another|one other)"] },
 ]
 
 # --- Latest and this month ------------------------------------------------------

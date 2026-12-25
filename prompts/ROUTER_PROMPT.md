@@ -10,6 +10,10 @@ Routes:
 - combined: broad project questions, project comparisons, strongest/best projects,
   or project evidence for Filip's skills and experience.
 
+{shared_projects} are Filip's projects, built with a friend. Route questions about their
+code to github, and every other question about them, or about what he built with
+others, to combined.
+
 Project questions do not need to mention GitHub explicitly. Use recent context only to
 resolve references such as "there", "that project", or "he".
 

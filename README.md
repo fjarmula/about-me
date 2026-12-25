@@ -240,7 +240,7 @@ while a source is unavailable.
 ## Measure the Answers
 
 Unit tests use a fake model, so they cannot tell whether the answers are good. `evals/`
-asks a running site the 33 questions in [`evals/questions.toml`](evals/questions.toml)
+asks a running site the 36 questions in [`evals/questions.toml`](evals/questions.toml)
 three times each and reports on correctness, form, speed and which questions are
 unstable. Run it by hand, before and after a change to the assistant. It is not part of
 the automatic checks, because it uses quota that is shared with the live site.
@@ -312,11 +312,17 @@ The GitHub integration is intentionally constrained:
 
 - Requests the official MCP `repos` toolset in read-only mode.
 - Exposes only an allowlist of repository-reading tools.
-- Forces repository owners and search queries to the configured portfolio username.
+- Chooses the repository owner itself, ignoring the one the model sends, and limits
+  search queries the same way: to the configured portfolio username and to the projects
+  listed in `SHARED_REPOSITORIES`. These are public projects built with a friend; no
+  other repository of their organisation can be read.
+- Drops search results from any other repository.
 - Does not expose issue, pull-request, workflow, or repository mutation tools.
 
-Use a fine-grained, read-only GitHub personal access token. Forks should update
-`GITHUB_USERNAME` in `app/core/config.py` to their own portfolio account.
+Use a fine-grained, read-only GitHub personal access token with a lifetime of at most
+366 days: the organisation of the shared projects refuses older ones, which leaves only
+code search working for them. Forks should update `GITHUB_USERNAME` and
+`SHARED_REPOSITORIES` in `app/core/config.py`.
 
 ## Deploy to Vercel
 

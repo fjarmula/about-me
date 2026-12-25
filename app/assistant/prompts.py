@@ -9,8 +9,14 @@ def load_prompt(name: str) -> str:
     return (config.PROJECT_ROOT / "prompts" / name).read_text(encoding="utf-8")
 
 
+def shared_project_names() -> str:
+    return " and ".join(repository.name for repository in config.SHARED_REPOSITORIES)
+
+
 SYSTEM_PROMPT = load_prompt("SYSTEM_PROMPT.md")
-ROUTER_PROMPT = load_prompt("ROUTER_PROMPT.md")
+ROUTER_PROMPT = load_prompt("ROUTER_PROMPT.md").format(
+    shared_projects=shared_project_names()
+)
 
 
 def format_context(documents: list[Document]) -> str:
@@ -59,5 +65,9 @@ def build_messages(
 
 
 def get_system_prompt() -> str:
-    username = config.GITHUB_USERNAME
-    return SYSTEM_PROMPT.format(github_username=username)
+    shared = "\n".join(
+        f"- `{r.owner}/{r.name}`: {r.note}" for r in config.SHARED_REPOSITORIES
+    )
+    return SYSTEM_PROMPT.format(
+        github_username=config.GITHUB_USERNAME, shared_repositories=shared
+    )
